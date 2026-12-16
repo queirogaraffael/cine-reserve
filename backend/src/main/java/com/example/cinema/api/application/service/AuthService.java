@@ -1,21 +1,20 @@
 package com.example.cinema.api.application.service;
 
-import com.example.cinema.api.application.dto.login.UserSessionDTO;
-import com.example.cinema.api.infrastructure.security.service.UserSessionService;
 import com.example.cinema.api.application.dto.login.RefreshTokenDTO;
 import com.example.cinema.api.application.dto.login.TokenRefreshResponseDTO;
-import com.example.cinema.api.infrastructure.security.service.TokenService;
 import com.example.cinema.api.application.dto.login.TokenResponseDTO;
 import com.example.cinema.api.application.dto.login.UserLoginDTO;
+import com.example.cinema.api.application.dto.login.UserSessionDTO;
 import com.example.cinema.api.domain.exception.RefreshTokenInvalidException;
 import com.example.cinema.api.domain.user.User;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.stereotype.Service;
-
+import com.example.cinema.api.infrastructure.security.service.TokenService;
+import com.example.cinema.api.infrastructure.security.service.UserSessionService;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.stereotype.Service;
 
 @Service
 public class AuthService {
@@ -24,22 +23,31 @@ public class AuthService {
     private final TokenService tokenService;
     private final UserSessionService userSessionService;
 
-    public AuthService(AuthenticationManager authenticationManager, TokenService tokenService, UserSessionService userSessionService) {
+    public AuthService(
+            AuthenticationManager authenticationManager,
+            TokenService tokenService,
+            UserSessionService userSessionService) {
         this.authenticationManager = authenticationManager;
         this.tokenService = tokenService;
         this.userSessionService = userSessionService;
     }
 
-    public TokenRefreshResponseDTO login(UserLoginDTO data, String deviceId, String userAgent, String ip) {
+    public TokenRefreshResponseDTO login(
+            UserLoginDTO data, String deviceId, String userAgent, String ip) {
 
-        String normalizedEmail = data.getEmail() != null ? data.getEmail().trim().toLowerCase() : null;
-        var auth = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(normalizedEmail, data.getPassword()));
+        String normalizedEmail =
+                data.getEmail() != null ? data.getEmail().trim().toLowerCase() : null;
+        var auth =
+                authenticationManager.authenticate(
+                        new UsernamePasswordAuthenticationToken(
+                                normalizedEmail, data.getPassword()));
 
         var user = (User) auth.getPrincipal();
 
         String jwt = tokenService.generateToken(user);
 
-        String refreshToken = userSessionService.createUserSession(user.getId(), deviceId, userAgent, ip);
+        String refreshToken =
+                userSessionService.createUserSession(user.getId(), deviceId, userAgent, ip);
 
         return new TokenRefreshResponseDTO(jwt, refreshToken);
     }
@@ -47,7 +55,7 @@ public class AuthService {
     public TokenResponseDTO generateAccessTokenFromValidRefreshToken(RefreshTokenDTO refreshToken) {
 
         if (!userSessionService.validateSession(refreshToken.getToken())) {
-            throw new RuntimeException("Refresh Token inválido");
+            throw new RefreshTokenInvalidException("Refresh Token inválido");
         }
 
         UUID userId = userSessionService.getUserIdFromSession(refreshToken.getToken());
@@ -61,14 +69,17 @@ public class AuthService {
         UserSessionDTO session = userSessionService.getSession(oldRefreshToken);
 
         if (session == null) {
-            throw new RefreshTokenInvalidException("Refresh token inválido, expirado ou reutilizado");
+            throw new RefreshTokenInvalidException(
+                    "Refresh token inválido, expirado ou reutilizado");
         }
 
         UUID userId = session.getUserId();
 
         userSessionService.invalidateSession(oldRefreshToken);
 
-        String newRefreshToken = userSessionService.createUserSession(userId, session.getDeviceId(), session.getUserAgent(), session.getIp());
+        String newRefreshToken =
+                userSessionService.createUserSession(
+                        userId, session.getDeviceId(), session.getUserAgent(), session.getIp());
 
         String newAccessToken = tokenService.generateJwt(userId);
 
@@ -97,5 +108,4 @@ public class AuthService {
     public void logout(RefreshTokenDTO refreshToken) {
         userSessionService.invalidateSession(refreshToken.getToken());
     }
-
 }

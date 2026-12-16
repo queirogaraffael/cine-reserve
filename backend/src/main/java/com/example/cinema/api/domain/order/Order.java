@@ -1,23 +1,37 @@
 package com.example.cinema.api.domain.order;
 
+import com.example.cinema.api.domain.common.Money;
 import com.example.cinema.api.domain.movie.MovieSession;
 import com.example.cinema.api.domain.movie.exception.MovieSessionRequiredException;
 import com.example.cinema.api.domain.order.exception.OrderModificationNotAllowedException;
+import com.example.cinema.api.domain.payment.OrderPayment;
+import com.example.cinema.api.domain.payment.PaymentStatus;
 import com.example.cinema.api.domain.user.User;
 import com.example.cinema.api.domain.user.exception.UserRequiredException;
-import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.AttributeOverrides;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-
-import com.example.cinema.api.domain.common.Money;
-import com.example.cinema.api.domain.payment.OrderPayment;
-import com.example.cinema.api.domain.payment.PaymentStatus;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Getter
 @NoArgsConstructor
@@ -31,20 +45,23 @@ public class Order {
     @EqualsAndHashCode.Include
     private Long id;
 
-    @Version
-    private Long version;
+    @Version private Long version;
 
     private LocalDateTime createdAt;
 
     @Embedded
     @AttributeOverrides({
-        @AttributeOverride(name = "amount", column = @Column(name = "total_price", nullable = false, precision = 10, scale = 2))
+        @AttributeOverride(
+                name = "amount",
+                column = @Column(name = "total_price", nullable = false, precision = 10, scale = 2))
     })
     private Money totalPrice = Money.zero();
 
     @Embedded
     @AttributeOverrides({
-        @AttributeOverride(name = "amount", column = @Column(name = "service_fee", nullable = false, precision = 10, scale = 2))
+        @AttributeOverride(
+                name = "amount",
+                column = @Column(name = "service_fee", nullable = false, precision = 10, scale = 2))
     })
     private Money serviceFee = Money.zero();
 
@@ -72,15 +89,15 @@ public class Order {
     private List<OrderPayment> payments = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
-    @NotNull
+    @Column(nullable = false)
     private OrderStatus status;
 
     public Order(User user, MovieSession movieSession) {
         if (user == null) {
-            throw new UserRequiredException("Usuário é obrigatório.");
+            throw new UserRequiredException("UsuÃ¡rio Ã© obrigatÃ³rio.");
         }
         if (movieSession == null) {
-            throw new MovieSessionRequiredException("Sessão é obrigatória.");
+            throw new MovieSessionRequiredException("SessÃ£o Ã© obrigatÃ³ria.");
         }
         this.user = user;
         this.movieSession = movieSession;
@@ -90,7 +107,7 @@ public class Order {
 
     public void addItem(OrderItem item) {
         if (status != OrderStatus.CREATED) {
-            throw new OrderModificationNotAllowedException("Pedido não pode ser modificado.");
+            throw new OrderModificationNotAllowedException("Pedido nÃ£o pode ser modificado.");
         }
         orderItems.add(item);
         this.totalPrice = this.totalPrice.add(Money.of(item.getSubtotal()));
@@ -111,7 +128,6 @@ public class Order {
     }
 
     public boolean isPaid() {
-        return payments.stream()
-                .anyMatch(p -> p.getPaymentStatus() == PaymentStatus.APPROVED);
+        return payments.stream().anyMatch(p -> p.getPaymentStatus() == PaymentStatus.APPROVED);
     }
 }

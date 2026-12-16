@@ -1,19 +1,33 @@
 package com.example.cinema.api.domain.payment;
 
+import com.example.cinema.api.domain.order.Order;
 import com.example.cinema.api.domain.payment.exception.InvalidPaymentStatusException;
 import com.example.cinema.api.domain.payment.exception.InvalidTransactionIdException;
-import com.example.cinema.api.domain.payment.exception.TransactionAlreadyRegisteredException;
+import com.example.cinema.api.domain.payment.exception.OrderRequiredException;
 import com.example.cinema.api.domain.payment.exception.PaymentMethodRequiredException;
 import com.example.cinema.api.domain.payment.exception.PaymentValidationException;
-import com.example.cinema.api.domain.payment.exception.OrderRequiredException;
-import com.example.cinema.api.domain.order.Order;
-import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
-import lombok.*;
-
+import com.example.cinema.api.domain.payment.exception.TransactionAlreadyRegisteredException;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Getter
 @NoArgsConstructor
@@ -30,19 +44,18 @@ public class OrderPayment {
     @Column(nullable = false, unique = true)
     private String idempotencyKey;
 
-    @Version
-    private Long version;
+    @Version private Long version;
 
     private LocalDateTime paymentDate;
 
     private String providerPaymentId;
 
     @Enumerated(EnumType.STRING)
-    @NotNull
+    @Column(nullable = false)
     private PaymentType paymentMethod;
 
     @Enumerated(EnumType.STRING)
-    @NotNull
+    @Column(nullable = false)
     private PaymentStatus paymentStatus;
 
     private String statusDetail;
@@ -59,15 +72,16 @@ public class OrderPayment {
     public OrderPayment(Order order, PaymentType paymentMethod, String idempotencyKey) {
 
         if (order == null) {
-            throw new OrderRequiredException("O pedido é obrigatório para criar um pagamento.");
+            throw new OrderRequiredException("O pedido Ã© obrigatÃ³rio para criar um pagamento.");
         }
 
         if (paymentMethod == null) {
-            throw new PaymentMethodRequiredException("O método de pagamento é obrigatório.");
+            throw new PaymentMethodRequiredException("O mÃ©todo de pagamento Ã© obrigatÃ³rio.");
         }
 
         if (idempotencyKey == null || idempotencyKey.isBlank()) {
-            throw new PaymentValidationException("A chave de idempotência é obrigatória para criar um pagamento.");
+            throw new PaymentValidationException(
+                    "A chave de idempotÃªncia Ã© obrigatÃ³ria para criar um pagamento.");
         }
 
         this.order = order;
@@ -84,16 +98,20 @@ public class OrderPayment {
     public void setProviderPaymentId(String providerPaymentId) {
 
         if (providerPaymentId == null || providerPaymentId.isBlank()) {
-            throw new InvalidTransactionIdException("providerPaymentId inválido.");
+            throw new InvalidTransactionIdException("providerPaymentId invÃ¡lido.");
         }
 
-        if (this.providerPaymentId != null)
-            throw new TransactionAlreadyRegisteredException("providerPaymentId já registrado.");
+        if (this.providerPaymentId != null) {
+            throw new TransactionAlreadyRegisteredException("providerPaymentId jÃ¡ registrado.");
+        }
 
         this.providerPaymentId = providerPaymentId;
     }
 
-    public void registerTransaction(PaymentStatus newStatus, String source, String details,
+    public void registerTransaction(
+            PaymentStatus newStatus,
+            String source,
+            String details,
             LocalDateTime gatewayTimestamp) {
         if (newStatus == null || newStatus == PaymentStatus.UNKNOWN) {
             throw new InvalidPaymentStatusException("Status invalido: " + newStatus);
@@ -102,6 +120,7 @@ public class OrderPayment {
         moveToStatus(newStatus);
         this.statusDetail = details;
 
-        this.transactions.add(new PaymentTransaction(this, newStatus, source, details, gatewayTimestamp));
+        this.transactions.add(
+                new PaymentTransaction(this, newStatus, source, details, gatewayTimestamp));
     }
 }
