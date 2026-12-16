@@ -18,12 +18,9 @@ public class PaymentSseNotificationListener {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onPixPaymentStatusUpdated(PixPaymentStatusUpdatedEvent event) {
-        
-        PaymentStatusUpdateEventDTO dto = new PaymentStatusUpdateEventDTO(
-                event.orderId(),
-                event.status(),
-                event.detail()
-        );
+
+        PaymentStatusUpdateEventDTO dto =
+                new PaymentStatusUpdateEventDTO(event.orderId(), event.status(), event.detail());
 
         paymentSseEmitterService.notifyPaymentUpdate(event.orderId(), dto);
     }

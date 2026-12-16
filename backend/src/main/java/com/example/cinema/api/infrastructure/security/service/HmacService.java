@@ -1,10 +1,8 @@
 package com.example.cinema.api.infrastructure.security.service;
 
 import com.example.cinema.api.shared.util.HmacUtils;
-import org.springframework.stereotype.Service;
-
 import org.springframework.beans.factory.annotation.Value;
-
+import org.springframework.stereotype.Service;
 
 @Service
 public class HmacService {

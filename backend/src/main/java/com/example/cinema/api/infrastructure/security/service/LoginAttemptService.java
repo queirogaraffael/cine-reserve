@@ -3,10 +3,9 @@ package com.example.cinema.api.infrastructure.security.service;
 import com.example.cinema.api.domain.user.User;
 import com.example.cinema.api.infrastructure.persistence.UserRepositoryJpa;
 import jakarta.transaction.Transactional;
+import java.time.LocalDateTime;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
 
 @Service
 public class LoginAttemptService {
@@ -15,12 +14,13 @@ public class LoginAttemptService {
     private final UserSessionService userSessionService;
 
     @Value("${login.max-attempts}")
-    private int MAX_ATTEMPTS;
+    private int maxAttempts;
 
     @Value("${login.lock-duration-minutes}")
-    private long LOCK_DURATION_MINUTES;
+    private long lockDurationMinutes;
 
-    public LoginAttemptService(UserRepositoryJpa userRepositoryJpa, UserSessionService userSessionService) {
+    public LoginAttemptService(
+            UserRepositoryJpa userRepositoryJpa, UserSessionService userSessionService) {
         this.userRepositoryJpa = userRepositoryJpa;
         this.userSessionService = userSessionService;
     }
@@ -34,7 +34,9 @@ public class LoginAttemptService {
 
     @Transactional
     public void loginFailed(String email) {
-        if (email == null) return;
+        if (email == null) {
+            return;
+        }
         String normalizedEmail = email.trim().toLowerCase();
         var userOptional = userRepositoryJpa.findByEmail(normalizedEmail);
         if (userOptional.isEmpty()) {
@@ -44,8 +46,8 @@ public class LoginAttemptService {
 
         int newAttempt = user.getFailedAttempt() + 1;
 
-        if (newAttempt >= MAX_ATTEMPTS) {
-            LocalDateTime lockTime = LocalDateTime.now().plusMinutes(LOCK_DURATION_MINUTES);
+        if (newAttempt >= maxAttempts) {
+            LocalDateTime lockTime = LocalDateTime.now().plusMinutes(lockDurationMinutes);
             userRepositoryJpa.lockUser(normalizedEmail, newAttempt, lockTime);
             userSessionService.invalidateAllUserSessions(user.getId());
         } else {

@@ -5,5 +5,4 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface CinemaRepositoryJpa extends JpaRepository<Cinema, Long> {
-}
+public interface CinemaRepositoryJpa extends JpaRepository<Cinema, Long> {}

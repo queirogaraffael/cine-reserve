@@ -1,7 +1,7 @@
 package com.example.cinema.api.application.dto.payment.requests;
 
-import com.example.cinema.api.domain.payment.PaymentType;
 import com.example.cinema.api.application.dto.payment.PaymentAddressDTO;
+import com.example.cinema.api.domain.payment.PaymentType;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -29,8 +29,7 @@ public class CardPaymentRequestDTO implements PaymentRequestDTO {
     @Max(value = 12, message = "O número máximo de parcelas é 12")
     private Integer installments;
 
-    @NotNull
-    private PaymentAddressDTO paymentAddressDTO;
+    @NotNull private PaymentAddressDTO paymentAddressDTO;
 
     @Override
     public PaymentType getPaymentType() {

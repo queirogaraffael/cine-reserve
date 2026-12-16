@@ -10,5 +10,4 @@ import lombok.NoArgsConstructor;
 public class GenreResponseDTO {
     Long id;
     String name;
-
 }

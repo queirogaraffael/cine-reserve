@@ -1,17 +1,15 @@
 package com.example.cinema.api.domain.order;
 
-import lombok.Getter;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
+import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Getter
 public enum OrderStatus {
-
     CREATED("created"),
     WAITING_PAYMENT("waiting_payment"),
     CONFIRMED("confirmed"),
@@ -26,10 +24,10 @@ public enum OrderStatus {
     }
 
     static {
-        CREATED.allowedTransitions         = of(WAITING_PAYMENT, CANCELLED);
-        WAITING_PAYMENT.allowedTransitions  = of(CONFIRMED, CANCELLED);
-        CONFIRMED.allowedTransitions        = Collections.emptySet();
-        CANCELLED.allowedTransitions        = Collections.emptySet();
+        CREATED.allowedTransitions = of(WAITING_PAYMENT, CANCELLED);
+        WAITING_PAYMENT.allowedTransitions = of(CONFIRMED, CANCELLED);
+        CONFIRMED.allowedTransitions = Collections.emptySet();
+        CANCELLED.allowedTransitions = Collections.emptySet();
     }
 
     private static Set<OrderStatus> of(OrderStatus... statuses) {
@@ -56,9 +54,13 @@ public enum OrderStatus {
     }
 
     public static OrderStatus fromValue(String value) {
-        if (value == null) return null;
+        if (value == null) {
+            return null;
+        }
         for (OrderStatus status : values()) {
-            if (status.value.equalsIgnoreCase(value)) return status;
+            if (status.value.equalsIgnoreCase(value)) {
+                return status;
+            }
         }
         return null;
     }

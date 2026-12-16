@@ -4,11 +4,19 @@ import com.example.cinema.api.domain.cinema.exception.CinemaLocationRequiredExce
 import com.example.cinema.api.domain.cinema.exception.CinemaNameRequiredException;
 import com.example.cinema.api.domain.movie.MovieExhibition;
 import com.example.cinema.api.domain.room.Room;
-import jakarta.persistence.*;
-import lombok.*;
-
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Getter
 @NoArgsConstructor
@@ -42,10 +50,10 @@ public class Cinema {
 
     public Cinema(String name, String city, String state, String logoUrl) {
         if (name == null || name.isBlank()) {
-            throw new CinemaNameRequiredException("O nome do cinema é obrigatório.");
+            throw new CinemaNameRequiredException("O nome do cinema Ã© obrigatÃ³rio.");
         }
         if (city == null || city.isBlank() || state == null || state.isBlank()) {
-            throw new CinemaLocationRequiredException("Cidade e estado são obrigatórios.");
+            throw new CinemaLocationRequiredException("Cidade e estado sÃ£o obrigatÃ³rios.");
         }
         this.name = name;
         this.city = city;

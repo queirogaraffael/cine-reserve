@@ -1,22 +1,21 @@
 package com.example.cinema.api.infrastructure.email;
 
-import com.example.cinema.api.application.service.EmailService;
 import com.example.cinema.api.application.dto.email.EmailVerificationNotificationData;
 import com.example.cinema.api.application.dto.email.PaymentCardInitiatedNotificationData;
 import com.example.cinema.api.application.dto.email.PurchaseCreatedNotificationData;
 import com.example.cinema.api.application.dto.email.UserCreatedNotificationData;
+import com.example.cinema.api.application.service.EmailService;
 import com.example.cinema.api.infrastructure.email.exception.EmailSendException;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
-
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 
 @Service
 public class EmailServiceImpl implements EmailService {
@@ -76,7 +75,9 @@ public class EmailServiceImpl implements EmailService {
     public void notifyPurchaseCreatedEmail(PurchaseCreatedNotificationData dto) {
         Context context = new Context(new Locale("pt", "BR"));
         context.setVariable("userName", dto.getName());
-        context.setVariable("purchaseDate", dto.getPurchaseDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
+        context.setVariable(
+                "purchaseDate",
+                dto.getPurchaseDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
         context.setVariable("totalPrice", dto.getTotalPrice());
 
         String htmlContent = emailTemplateEngine.process("purchase-created-event", context);
@@ -89,7 +90,9 @@ public class EmailServiceImpl implements EmailService {
     public void notifyPaymentCardInitiatedEmail(PaymentCardInitiatedNotificationData dto) {
         Context context = new Context(new Locale("pt", "BR"));
         context.setVariable("userName", dto.getName());
-        context.setVariable("paymentDate", dto.getPaymentDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
+        context.setVariable(
+                "paymentDate",
+                dto.getPaymentDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
         context.setVariable("totalPrice", dto.getTotalPrice());
 
         String htmlContent = emailTemplateEngine.process("payment-card-initiated", context);

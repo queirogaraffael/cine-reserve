@@ -11,7 +11,10 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Verification")
 @RestController
@@ -33,8 +36,9 @@ public class RegistrationController {
     @PreAuthorize("isAuthenticated()")
     @SecurityRequirement(name = "Bearer Authentication")
     @PostMapping
-    public ResponseEntity<Void> confirmEmail(@AuthenticationPrincipal AuthenticatedUser principal,
-                                             @RequestBody @Valid ConfirmEmailDTO data) {
+    public ResponseEntity<Void> confirmEmail(
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @RequestBody @Valid ConfirmEmailDTO data) {
         confirmationService.confirmEmail(principal.getId(), data.getToken());
         return ResponseEntity.ok().build();
     }

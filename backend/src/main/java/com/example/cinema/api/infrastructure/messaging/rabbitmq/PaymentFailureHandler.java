@@ -1,7 +1,7 @@
 package com.example.cinema.api.infrastructure.messaging.rabbitmq;
 
-import com.example.cinema.api.infrastructure.messaging.rabbitmq.config.RabbitMQPaymentWebhookConfig;
 import com.example.cinema.api.application.dto.webhook.PaymentWebhookEvent;
+import com.example.cinema.api.infrastructure.messaging.rabbitmq.config.RabbitMQPaymentWebhookConfig;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
 
@@ -18,7 +18,6 @@ public class PaymentFailureHandler {
         rabbitTemplate.convertAndSend(
                 RabbitMQPaymentWebhookConfig.PAYMENT_WEBHOOK_EXCHANGE,
                 RabbitMQPaymentWebhookConfig.PAYMENT_WEBHOOK_PARKING_LOT_QUEUE,
-                event
-        );
+                event);
     }
 }

@@ -7,16 +7,16 @@ import com.example.cinema.api.domain.movie.MovieSession;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
-import org.springframework.data.jpa.domain.Specification;
-
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.data.jpa.domain.Specification;
 
 public class MovieExhibitionSpecification {
 
-    public static Specification<MovieExhibition> withFilters(Long cinemaId, MovieListingFilterDTO filter) {
+    public static Specification<MovieExhibition> withFilters(
+            Long cinemaId, MovieListingFilterDTO filter) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
@@ -43,8 +43,7 @@ public class MovieExhibitionSpecification {
                             cb.equal(sessionRoot.get("movieExhibition"), root),
                             cb.equal(sessionRoot.get("showDate"), LocalDate.now()),
                             cb.greaterThanOrEqualTo(sessionRoot.get("startTime"), LocalTime.now()),
-                            cb.isFalse(sessionRoot.get("canceled"))
-                    );
+                            cb.isFalse(sessionRoot.get("canceled")));
                     predicates.add(cb.exists(sessionSubquery));
                 }
             }

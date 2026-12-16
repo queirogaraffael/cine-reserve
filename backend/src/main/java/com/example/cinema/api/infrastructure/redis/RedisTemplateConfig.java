@@ -12,7 +12,8 @@ public class RedisTemplateConfig {
 
     @Bean
     @Qualifier("userSessionRedisTemplate")
-    public RedisTemplate<String, String> UserSessionRedisTemplate(RedisConnectionFactory connectionFactory) {
+    public RedisTemplate<String, String> userSessionRedisTemplate(
+            RedisConnectionFactory connectionFactory) {
 
         RedisTemplate<String, String> template = new RedisTemplate<>();
 
@@ -30,6 +31,4 @@ public class RedisTemplateConfig {
 
         return template;
     }
-
 }
-

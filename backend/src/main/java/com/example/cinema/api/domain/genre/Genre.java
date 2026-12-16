@@ -2,11 +2,21 @@ package com.example.cinema.api.domain.genre;
 
 import com.example.cinema.api.domain.genre.exception.GenreNameRequiredException;
 import com.example.cinema.api.domain.movie.Movie;
-import jakarta.persistence.*;
-import lombok.*;
-
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 @Getter
 @Setter
@@ -33,7 +43,7 @@ public class Genre {
     public Genre(String name) {
 
         if (name == null || name.isBlank()) {
-            throw new GenreNameRequiredException("O nome do gênero é obrigatório.");
+            throw new GenreNameRequiredException("O nome do gÃªnero Ã© obrigatÃ³rio.");
         }
 
         this.name = name;
@@ -43,5 +53,4 @@ public class Genre {
         movies.add(movie);
         movie.setGenre(this);
     }
-
 }

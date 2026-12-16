@@ -1,10 +1,10 @@
 package com.example.cinema.api.application.mapper;
 
-import com.example.cinema.api.domain.movie.Movie;
-import com.example.cinema.api.infrastructure.persistence.projection.MovieResponseDTOProjection;
 import com.example.cinema.api.application.dto.movie.MovieRequestDTO;
 import com.example.cinema.api.application.dto.movie.MovieResponseDTO;
 import com.example.cinema.api.application.dto.movie.MovieUpdateDTO;
+import com.example.cinema.api.domain.movie.Movie;
+import com.example.cinema.api.infrastructure.persistence.projection.MovieResponseDTOProjection;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
@@ -21,5 +21,4 @@ public interface MovieMapper {
     @Mapping(target = "inTheaters", ignore = true)
     @Mapping(target = "preRelease", ignore = true)
     void updateEntityFromDTO(MovieUpdateDTO dto, @MappingTarget Movie movie);
-
 }

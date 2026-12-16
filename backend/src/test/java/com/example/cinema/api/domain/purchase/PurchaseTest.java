@@ -5,5 +5,4 @@ import org.junit.jupiter.api.Tag;
 
 @Tag("unit")
 @Disabled
-public class PurchaseTest {
-}
+public class PurchaseTest {}

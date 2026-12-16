@@ -1,10 +1,9 @@
 package com.example.cinema.api.infrastructure.security;
 
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
-
 import java.util.Collection;
 import java.util.UUID;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 public class AuthenticatedUser implements UserDetails {
 
@@ -12,7 +11,8 @@ public class AuthenticatedUser implements UserDetails {
     private final Collection<? extends GrantedAuthority> authorities;
     private final Long cinemaId;
 
-    public AuthenticatedUser(UUID id, Collection<? extends GrantedAuthority> authorities, Long cinemaId) {
+    public AuthenticatedUser(
+            UUID id, Collection<? extends GrantedAuthority> authorities, Long cinemaId) {
         this.id = id;
         this.authorities = authorities;
         this.cinemaId = cinemaId;

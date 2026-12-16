@@ -1,15 +1,15 @@
 package com.example.cinema.api.domain.payment;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.Set;
 import lombok.Getter;
-
 import lombok.extern.slf4j.Slf4j;
-
-import java.util.*;
 
 @Slf4j
 @Getter
 public enum PaymentStatus {
-
     PENDING("pending"),
     IN_PROCESS("in_process"),
     AUTHORIZED("authorized"),
@@ -32,7 +32,8 @@ public enum PaymentStatus {
     }
 
     static {
-        PENDING.allowedTransitions = of(IN_PROCESS, AUTHORIZED, APPROVED, REJECTED, CANCELLED, EXPIRED);
+        PENDING.allowedTransitions =
+                of(IN_PROCESS, AUTHORIZED, APPROVED, REJECTED, CANCELLED, EXPIRED);
         IN_PROCESS.allowedTransitions = of(APPROVED, REJECTED, CANCELLED);
         AUTHORIZED.allowedTransitions = of(APPROVED, CANCELLED, EXPIRED);
         APPROVED.allowedTransitions = of(REFUNDED, PARTIALLY_REFUNDED, CHARGED_BACK);
@@ -53,7 +54,12 @@ public enum PaymentStatus {
     }
 
     public boolean isTerminal() {
-        return this == APPROVED || this == REJECTED || this == CANCELLED || this == FAILED || this == EXPIRED || this == CHARGED_BACK;
+        return this == APPROVED
+                || this == REJECTED
+                || this == CANCELLED
+                || this == FAILED
+                || this == EXPIRED
+                || this == CHARGED_BACK;
     }
 
     public PaymentStatus transitionTo(PaymentStatus next) {
@@ -65,12 +71,14 @@ public enum PaymentStatus {
     }
 
     public static PaymentStatus fromValue(String value) {
-        if (value == null) return UNKNOWN;
+        if (value == null) {
+            return UNKNOWN;
+        }
         for (PaymentStatus status : values()) {
-            if (status.value.equalsIgnoreCase(value)) return status;
+            if (status.value.equalsIgnoreCase(value)) {
+                return status;
+            }
         }
         return UNKNOWN;
     }
-
 }
-

@@ -5,5 +5,4 @@ import org.junit.jupiter.api.Tag;
 
 @Tag("unit")
 @Disabled
-public class SeatReservationTest {
-}
+public class SeatReservationTest {}

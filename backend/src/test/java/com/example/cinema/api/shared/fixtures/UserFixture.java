@@ -4,7 +4,6 @@ import com.example.cinema.api.domain.user.Address;
 import com.example.cinema.api.domain.user.Gender;
 import com.example.cinema.api.domain.user.User;
 import com.example.cinema.api.domain.user.UserRole;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -22,8 +21,7 @@ public class UserFixture {
                 true,
                 LocalDate.of(2024, 1, 1),
                 LocalDate.of(1998, 1, 1),
-                UserRole.USER
-        );
+                UserRole.USER);
     }
 
     public static User admin() {
@@ -38,8 +36,7 @@ public class UserFixture {
                 true,
                 LocalDate.of(2024, 1, 1),
                 LocalDate.of(1990, 1, 1),
-                UserRole.SUPER_ADMIN
-        );
+                UserRole.SUPER_ADMIN);
     }
 
     public static User locked() {

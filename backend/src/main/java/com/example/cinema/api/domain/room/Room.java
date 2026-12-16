@@ -3,13 +3,26 @@ package com.example.cinema.api.domain.room;
 import com.example.cinema.api.domain.cinema.Cinema;
 import com.example.cinema.api.domain.cinema.exception.CinemaRequiredException;
 import com.example.cinema.api.domain.movie.MovieSession;
-
 import com.example.cinema.api.domain.room.exception.RoomInvalidNameException;
-import jakarta.persistence.*;
-import lombok.*;
-
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 @Getter
 @NoArgsConstructor
@@ -48,7 +61,7 @@ public class Room {
             throw new CinemaRequiredException("A sala deve pertencer a um cinema.");
         }
         if (name == null || name.isBlank()) {
-            throw new RoomInvalidNameException("Nome da sala inválido.");
+            throw new RoomInvalidNameException("Nome da sala invÃ¡lido.");
         }
         this.name = name;
         this.cinema = cinema;
@@ -70,7 +83,7 @@ public class Room {
 
     public void changeName(String newName) {
         if (newName == null || newName.isBlank()) {
-            throw new RoomInvalidNameException("O nome da sala não pode ser nulo ou vazio.");
+            throw new RoomInvalidNameException("O nome da sala nÃ£o pode ser nulo ou vazio.");
         }
         this.name = newName;
     }

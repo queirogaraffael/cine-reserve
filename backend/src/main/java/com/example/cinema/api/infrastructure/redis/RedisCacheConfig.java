@@ -1,5 +1,8 @@
 package com.example.cinema.api.infrastructure.redis;
 
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Bean;
@@ -11,9 +14,6 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 
-import java.time.Duration;
-import java.util.HashMap;
-import java.util.Map;
 @Configuration
 @Profile("!test")
 public class RedisCacheConfig {
@@ -38,7 +38,8 @@ public class RedisCacheConfig {
     }
 
     @Bean
-    public CacheManager cacheManager(RedisConnectionFactory factory, RedisCacheConfiguration defaultConfig) {
+    public CacheManager cacheManager(
+            RedisConnectionFactory factory, RedisCacheConfiguration defaultConfig) {
 
         Map<String, RedisCacheConfiguration> cacheConfigurations = new HashMap<>();
 
@@ -54,5 +55,4 @@ public class RedisCacheConfig {
                 .transactionAware()
                 .build();
     }
-
 }

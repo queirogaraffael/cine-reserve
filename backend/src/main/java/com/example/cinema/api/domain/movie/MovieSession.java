@@ -1,24 +1,35 @@
 package com.example.cinema.api.domain.movie;
 
-
-import com.example.cinema.api.domain.movie.exception.MovieExhibitionRequiredException;
-import com.example.cinema.api.domain.movie.exception.RoomCinemaMismatchException;
-import com.example.cinema.api.domain.room.exception.RoomRequiredException;
 import com.example.cinema.api.domain.movie.exception.InvalidMovieSessionTimeRangeException;
-import com.example.cinema.api.domain.movie.exception.MovieSessionNotAvailableForPurchaseException;
+import com.example.cinema.api.domain.movie.exception.MovieExhibitionRequiredException;
 import com.example.cinema.api.domain.movie.exception.MovieSessionNoLongerAvailableException;
-import com.example.cinema.api.domain.seatreservation.SeatReservation;
+import com.example.cinema.api.domain.movie.exception.MovieSessionNotAvailableForPurchaseException;
+import com.example.cinema.api.domain.movie.exception.RoomCinemaMismatchException;
 import com.example.cinema.api.domain.room.Room;
-
-import jakarta.persistence.*;
-import lombok.*;
-
+import com.example.cinema.api.domain.room.exception.RoomRequiredException;
+import com.example.cinema.api.domain.seatreservation.SeatReservation;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Transient;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 @Getter
 @Setter
@@ -48,24 +59,31 @@ public class MovieSession {
     @ToString.Exclude
     private MovieExhibition movieExhibition;
 
-
     @OneToMany(mappedBy = "movieSession", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @Setter(AccessLevel.NONE)
     @ToString.Exclude
     private List<SeatReservation> seatReservations = new ArrayList<>();
 
-    public MovieSession(LocalDate showDate, LocalTime startTime, LocalTime endTime, BigDecimal basePrice, Room cinemaRoom, MovieExhibition movieExhibition) {
+    public MovieSession(
+            LocalDate showDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            BigDecimal basePrice,
+            Room cinemaRoom,
+            MovieExhibition movieExhibition) {
         if (startTime == null || endTime == null || !startTime.isBefore(endTime)) {
-            throw new InvalidMovieSessionTimeRangeException("A hora de início deve ser antes da hora de término.");
+            throw new InvalidMovieSessionTimeRangeException(
+                    "A hora de inÃ­cio deve ser antes da hora de tÃ©rmino.");
         }
         if (cinemaRoom == null) {
-            throw new RoomRequiredException("Room não pode ser nulo");
+            throw new RoomRequiredException("Room nÃ£o pode ser nulo");
         }
         if (movieExhibition == null) {
-            throw new MovieExhibitionRequiredException("Exibição não pode ser nula");
+            throw new MovieExhibitionRequiredException("ExibiÃ§Ã£o nÃ£o pode ser nula");
         }
         if (!cinemaRoom.getCinema().getId().equals(movieExhibition.getCinema().getId())) {
-            throw new RoomCinemaMismatchException("A sala pertence a um cinema diferente da exibição.");
+            throw new RoomCinemaMismatchException(
+                    "A sala pertence a um cinema diferente da exibiÃ§Ã£o.");
         }
         this.showDate = showDate;
         this.startTime = startTime;
@@ -78,7 +96,6 @@ public class MovieSession {
         cinemaRoom.addSession(this);
         movieExhibition.addSession(this);
     }
-
 
     public void addSeatReservation(SeatReservation reservation) {
         if (!seatReservations.contains(reservation)) {
@@ -98,7 +115,9 @@ public class MovieSession {
         if (today.isBefore(showDate) || (today.isEqual(showDate) && now.isBefore(startTime))) {
             return MovieSessionStatus.SCHEDULED;
         }
-        if (today.isEqual(showDate) && (now.equals(startTime) || now.isAfter(startTime)) && now.isBefore(endTime)) {
+        if (today.isEqual(showDate)
+                && (now.equals(startTime) || now.isAfter(startTime))
+                && now.isBefore(endTime)) {
             return MovieSessionStatus.ACTIVE;
         }
         return MovieSessionStatus.FINISHED;
@@ -107,22 +126,26 @@ public class MovieSession {
     @Transient
     public void validateAvailabilityForReservation() {
         if (canceled) {
-            throw new MovieSessionNotAvailableForPurchaseException("Esta sessão foi cancelada e não aceita mais reservas.");
+            throw new MovieSessionNotAvailableForPurchaseException(
+                    "Esta sessÃ£o foi cancelada e nÃ£o aceita mais reservas.");
         }
         LocalDateTime cutoff = LocalDateTime.of(showDate, startTime).minusHours(1);
         if (!LocalDateTime.now().isBefore(cutoff)) {
-            throw new MovieSessionNotAvailableForPurchaseException("As reservas online se encerram 1 hora antes do início do filme.");
+            throw new MovieSessionNotAvailableForPurchaseException(
+                    "As reservas online se encerram 1 hora antes do inÃ­cio do filme.");
         }
     }
 
     @Transient
     public void validateAvailabilityForPayment() {
         if (canceled) {
-            throw new MovieSessionNoLongerAvailableException("Esta sessão foi cancelada e o pagamento não pode ser processado.");
+            throw new MovieSessionNoLongerAvailableException(
+                    "Esta sessÃ£o foi cancelada e o pagamento nÃ£o pode ser processado.");
         }
         LocalDateTime sessionStart = LocalDateTime.of(showDate, startTime);
         if (!LocalDateTime.now().isBefore(sessionStart)) {
-            throw new MovieSessionNoLongerAvailableException("O tempo limite para pagamento expirou, pois a sessão já começou ou está prestes a começar.");
+            throw new MovieSessionNoLongerAvailableException(
+                    "O tempo limite para pagamento expirou, pois a sessÃ£o jÃ¡ comeÃ§ou ou estÃ¡ prestes a comeÃ§ar.");
         }
     }
 }

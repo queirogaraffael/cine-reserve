@@ -6,7 +6,8 @@ import org.springframework.security.authentication.event.AuthenticationFailureBa
 import org.springframework.stereotype.Component;
 
 @Component
-public class AuthenticationFailureListener implements ApplicationListener<AuthenticationFailureBadCredentialsEvent> {
+public class AuthenticationFailureListener
+        implements ApplicationListener<AuthenticationFailureBadCredentialsEvent> {
 
     private final LoginAttemptService loginAttemptService;
 

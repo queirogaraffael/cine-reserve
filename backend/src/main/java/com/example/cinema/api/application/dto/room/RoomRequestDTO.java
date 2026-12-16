@@ -11,5 +11,4 @@ public class RoomRequestDTO {
 
     private String name;
     private Long cinemaId;
-
 }

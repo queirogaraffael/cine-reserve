@@ -1,6 +1,5 @@
 package com.example.cinema.api.infrastructure.security;
 
-
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -32,38 +31,64 @@ public class SecurityConfigurations {
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         return httpSecurity
                 .csrf(AbstractHttpConfigurer::disable)
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(authorize -> authorize
+                .sessionManagement(
+                        session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(
+                        authorize ->
+                                authorize
+                                        .requestMatchers(
+                                                HttpMethod.GET,
+                                                "/api/cinemas/*/exibicoes",
+                                                "/api/cinemas/*/exhibitions",
+                                                "/api/exibicoes/*",
+                                                "/api/exhibitions/*")
+                                        .permitAll()
 
-                        .requestMatchers(HttpMethod.GET, "/api/cinemas/*/exibicoes", "/api/cinemas/*/exhibitions", "/api/exibicoes/*", "/api/exhibitions/*").permitAll()
+                                        // Endpoint público do MovieSessionController
+                                        .requestMatchers(HttpMethod.GET, "/api/sessions")
+                                        .permitAll()
+                                        .requestMatchers(
+                                                HttpMethod.GET, "/api/sessions/{id}/ticket-types")
+                                        .permitAll()
+                                        .requestMatchers(
+                                                HttpMethod.GET, "/api/exhibitions/*/sessions")
+                                        .permitAll()
 
-                        // Endpoint público do MovieSessionController
-                        .requestMatchers(HttpMethod.GET, "/api/sessions").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/sessions/{id}/ticket-types").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/exhibitions/*/sessions").permitAll()
+                                        // Endpoints públicos do UserController
+                                        .requestMatchers(HttpMethod.POST, "/api/users")
+                                        .permitAll()
 
-                        // Endpoints públicos do UserController
-                        .requestMatchers(HttpMethod.POST, "/api/users").permitAll()
+                                        // Endpoints públicos do LoginController
+                                        .requestMatchers(HttpMethod.POST, "/api/auth/login")
+                                        .permitAll()
+                                        .requestMatchers(HttpMethod.POST, "/api/auth/refresh")
+                                        .permitAll()
+                                        .requestMatchers(
+                                                HttpMethod.POST, "/api/auth/refresh/rotate")
+                                        .permitAll()
+                                        .requestMatchers(HttpMethod.POST, "/api/auth/logout")
+                                        .permitAll()
 
-                        // Endpoints públicos do LoginController
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/refresh").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/refresh/rotate").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/logout").permitAll()
+                                        // WebhookPagamentoController
+                                        .requestMatchers(HttpMethod.POST, "/api/webhooks/payment")
+                                        .permitAll()
 
-                        // WebhookPagamentoController
-                        .requestMatchers(HttpMethod.POST, "/api/webhooks/payment").permitAll()
+                                        // Swagger
+                                        .requestMatchers(
+                                                "/swagger-ui/**",
+                                                "/v3/api-docs/**",
+                                                "/swagger-resources/**",
+                                                "/webjars/**")
+                                        .permitAll()
 
-                        // Swagger
-                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-resources/**", "/webjars/**").permitAll()
-
-                        // O restante exige autenticação
-                        .anyRequest().authenticated()
-                )
-                .exceptionHandling(exception -> exception
-                        .authenticationEntryPoint(unauthorizedHandler())
-                        .accessDeniedHandler(accessDeniedHandler())
-                )
+                                        // O restante exige autenticação
+                                        .anyRequest()
+                                        .authenticated())
+                .exceptionHandling(
+                        exception ->
+                                exception
+                                        .authenticationEntryPoint(unauthorizedHandler())
+                                        .accessDeniedHandler(accessDeniedHandler()))
                 .addFilterBefore(securityFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
@@ -92,7 +117,8 @@ public class SecurityConfigurations {
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
+    public AuthenticationManager authenticationManager(
+            AuthenticationConfiguration authenticationConfiguration) throws Exception {
         return authenticationConfiguration.getAuthenticationManager();
     }
 }

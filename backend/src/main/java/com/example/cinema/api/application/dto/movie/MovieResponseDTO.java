@@ -1,11 +1,10 @@
 package com.example.cinema.api.application.dto.movie;
 
 import com.example.cinema.api.domain.movie.MovieRating;
+import java.time.LocalDate;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.time.LocalDate;
 
 @Data
 @AllArgsConstructor
@@ -22,7 +21,13 @@ public class MovieResponseDTO {
     private boolean inTheaters;
     private boolean preRelease;
 
-    public MovieResponseDTO(Long id, String title, String description, LocalDate releaseDate, int duration, String imageUrl) {
+    public MovieResponseDTO(
+            Long id,
+            String title,
+            String description,
+            LocalDate releaseDate,
+            int duration,
+            String imageUrl) {
         this.id = id;
         this.title = title;
         this.description = description;

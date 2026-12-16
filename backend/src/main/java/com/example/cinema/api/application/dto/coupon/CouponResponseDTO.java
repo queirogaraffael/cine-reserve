@@ -2,12 +2,11 @@ package com.example.cinema.api.application.dto.coupon;
 
 import com.example.cinema.api.domain.coupon.CouponStatus;
 import com.example.cinema.api.domain.coupon.DiscountType;
-import lombok.Builder;
-import lombok.Data;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
+import lombok.Builder;
+import lombok.Data;
 
 @Data
 @Builder

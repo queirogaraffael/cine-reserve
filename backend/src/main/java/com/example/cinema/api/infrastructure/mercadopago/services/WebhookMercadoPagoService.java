@@ -1,17 +1,16 @@
 package com.example.cinema.api.infrastructure.mercadopago.services;
 
-import com.example.cinema.api.infrastructure.messaging.rabbitmq.config.RabbitMQPaymentWebhookConfig;
+import com.example.cinema.api.application.dto.webhook.PaymentWebhookEvent;
 import com.example.cinema.api.application.service.WebhookService;
 import com.example.cinema.api.infrastructure.mercadopago.dtos.MercadoPagoWebhookDTO;
-import com.example.cinema.api.application.dto.webhook.PaymentWebhookEvent;
+import com.example.cinema.api.infrastructure.messaging.rabbitmq.config.RabbitMQPaymentWebhookConfig;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.OffsetDateTime;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
-
-import java.time.OffsetDateTime;
 
 @Service
 @Slf4j
@@ -19,6 +18,7 @@ public class WebhookMercadoPagoService implements WebhookService {
 
     private final ObjectMapper objectMapper;
     private final RabbitTemplate rabbitTemplate;
+
     public WebhookMercadoPagoService(ObjectMapper objectMapper, RabbitTemplate rabbitTemplate) {
         this.objectMapper = objectMapper;
         this.rabbitTemplate = rabbitTemplate;
@@ -55,14 +55,13 @@ public class WebhookMercadoPagoService implements WebhookService {
             rabbitTemplate.convertAndSend(
                     RabbitMQPaymentWebhookConfig.PAYMENT_WEBHOOK_EXCHANGE,
                     RabbitMQPaymentWebhookConfig.PAYMENT_WEBHOOK_QUEUE,
-                    event
-            );
+                    event);
             log.info("Evento {} enviado para processamento", event.getProviderPaymentId());
         } catch (AmqpException e) {
-            log.error("Erro ao publicar evento no RabbitMQ. PaymentId={}",
-                    event.getProviderPaymentId(), e);
+            log.error(
+                    "Erro ao publicar evento no RabbitMQ. PaymentId={}",
+                    event.getProviderPaymentId(),
+                    e);
         }
     }
-
-
 }

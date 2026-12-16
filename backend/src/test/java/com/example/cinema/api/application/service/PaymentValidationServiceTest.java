@@ -1,20 +1,19 @@
 package com.example.cinema.api.application.service;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.when;
+
+import com.example.cinema.api.domain.movie.MovieSession;
 import com.example.cinema.api.domain.order.Order;
 import com.example.cinema.api.domain.order.OrderStatus;
 import com.example.cinema.api.domain.payment.OrderPayment;
 import com.example.cinema.api.domain.payment.PaymentStatus;
 import com.example.cinema.api.domain.payment.exception.OrderAlreadyPaidException;
-import com.example.cinema.api.domain.movie.MovieSession;
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.time.LocalDateTime;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
 
 class PaymentValidationServiceTest {
 
@@ -45,12 +44,12 @@ class PaymentValidationServiceTest {
     void validateRetry_ThrowsException_WhenOrderPaid() {
         Order order = Mockito.mock(Order.class);
         when(order.getStatus()).thenReturn(OrderStatus.WAITING_PAYMENT);
-        
+
         OrderPayment payment = Mockito.mock(OrderPayment.class);
         when(payment.getPaymentStatus()).thenReturn(PaymentStatus.APPROVED);
 
-        assertThrows(OrderAlreadyPaidException.class, () -> 
-            validationService.validateRetry(order, payment, 1)
-        );
+        assertThrows(
+                OrderAlreadyPaidException.class,
+                () -> validationService.validateRetry(order, payment, 1));
     }
 }

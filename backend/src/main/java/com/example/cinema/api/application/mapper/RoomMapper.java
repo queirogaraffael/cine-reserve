@@ -1,8 +1,8 @@
 package com.example.cinema.api.application.mapper;
 
-import com.example.cinema.api.domain.room.Room;
 import com.example.cinema.api.application.dto.room.RoomRequestDTO;
 import com.example.cinema.api.application.dto.room.RoomResponseDTO;
+import com.example.cinema.api.domain.room.Room;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
@@ -14,5 +14,4 @@ public interface RoomMapper {
     RoomResponseDTO toDTO(Room room);
 
     void updateEntityFromDTO(RoomRequestDTO dto, @MappingTarget Room room);
-
 }

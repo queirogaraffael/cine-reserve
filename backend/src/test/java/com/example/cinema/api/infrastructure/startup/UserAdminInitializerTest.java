@@ -1,9 +1,13 @@
 package com.example.cinema.api.infrastructure.startup;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
 import com.example.cinema.api.domain.cinema.Cinema;
 import com.example.cinema.api.domain.user.User;
 import com.example.cinema.api.infrastructure.persistence.CinemaRepositoryJpa;
 import com.example.cinema.api.infrastructure.persistence.UserRepositoryJpa;
+import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,31 +17,23 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import java.util.List;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-
 @Tag("unit")
 @ExtendWith(MockitoExtension.class)
 class UserAdminInitializerTest {
 
-    @Mock
-    private UserRepositoryJpa userRepositoryJpa;
+    @Mock private UserRepositoryJpa userRepositoryJpa;
 
-    @Mock
-    private CinemaRepositoryJpa cinemaRepositoryJpa;
+    @Mock private CinemaRepositoryJpa cinemaRepositoryJpa;
 
-    @Mock
-    private PasswordEncoder passwordEncoder;
+    @Mock private PasswordEncoder passwordEncoder;
 
-    @InjectMocks
-    private UserAdminInitializer userAdminInitializer;
+    @InjectMocks private UserAdminInitializer userAdminInitializer;
 
     @Test
     void run_createsSuperAdminAndCinemaAdmin() throws Exception {
         ReflectionTestUtils.setField(userAdminInitializer, "adminEmail", "admin@teste.com");
-        ReflectionTestUtils.setField(userAdminInitializer, "cinemaAdminEmail", "cinema_admin@teste.com");
+        ReflectionTestUtils.setField(
+                userAdminInitializer, "cinemaAdminEmail", "cinema_admin@teste.com");
         ReflectionTestUtils.setField(userAdminInitializer, "adminPassword", "123");
         ReflectionTestUtils.setField(userAdminInitializer, "cinemaAdminPassword", "123");
 

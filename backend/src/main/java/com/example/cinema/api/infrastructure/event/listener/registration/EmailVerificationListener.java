@@ -24,17 +24,18 @@ public class EmailVerificationListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleEmailVerification(EmailVerificationEvent event) {
         try {
-            EmailVerificationNotificationData notificationData = new EmailVerificationNotificationData(
-                    event.getName(),
-                    event.getEmail(),
-                    event.getCode()
-            );
+            EmailVerificationNotificationData notificationData =
+                    new EmailVerificationNotificationData(
+                            event.getName(), event.getEmail(), event.getCode());
 
             emailService.sendEmailVerificacao(notificationData);
         } catch (EmailSendException e) {
             log.error("Falha ao enviar e-mail de verificação: userId={}", event.getUserId(), e);
         } catch (Exception e) {
-            log.error("Erro inesperado ao processar notificação de verificação: userId={}", event.getUserId(), e);
+            log.error(
+                    "Erro inesperado ao processar notificação de verificação: userId={}",
+                    event.getUserId(),
+                    e);
         }
     }
 }

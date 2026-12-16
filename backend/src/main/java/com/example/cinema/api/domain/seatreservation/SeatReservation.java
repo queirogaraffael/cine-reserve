@@ -7,10 +7,22 @@ import com.example.cinema.api.domain.room.Seat;
 import com.example.cinema.api.domain.seatreservation.exception.ReservationCannotBeCancelledException;
 import com.example.cinema.api.domain.seatreservation.exception.ReservationCannotBeConsumedException;
 import com.example.cinema.api.domain.seatreservation.exception.ReservationExpiredException;
-import jakarta.persistence.*;
-import lombok.*;
-
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 @Getter
 @NoArgsConstructor
@@ -49,14 +61,17 @@ public class SeatReservation {
 
     public SeatReservation(MovieSession movieSession, Seat seat, Order order) {
 
-        if (movieSession == null)
-            throw new MovieSessionRequiredException("Sessão é obrigatória.");
+        if (movieSession == null) {
+            throw new MovieSessionRequiredException("SessÃ£o Ã© obrigatÃ³ria.");
+        }
 
-        if (seat == null)
-            throw new IllegalArgumentException("Assento é obrigatório.");
+        if (seat == null) {
+            throw new IllegalArgumentException("Assento Ã© obrigatÃ³rio.");
+        }
 
-        if (order == null)
-            throw new IllegalArgumentException("Pedido é obrigatório.");
+        if (order == null) {
+            throw new IllegalArgumentException("Pedido Ã© obrigatÃ³rio.");
+        }
 
         this.seat = seat;
         this.order = order;
@@ -72,19 +87,22 @@ public class SeatReservation {
     }
 
     public void consume() {
-        if (status != ReservationStatus.RESERVED)
-            throw new ReservationCannotBeConsumedException("Reserva inválida para consumo");
+        if (status != ReservationStatus.RESERVED) {
+            throw new ReservationCannotBeConsumedException("Reserva invÃ¡lida para consumo");
+        }
 
-        if (isExpired())
+        if (isExpired()) {
             throw new ReservationExpiredException("Reserva expirada");
+        }
 
         this.status = ReservationStatus.CONSUMED;
     }
 
     public void cancel() {
 
-        if (status != ReservationStatus.RESERVED)
-            throw new ReservationCannotBeCancelledException("Reserva não pode ser cancelada");
+        if (status != ReservationStatus.RESERVED) {
+            throw new ReservationCannotBeCancelledException("Reserva nÃ£o pode ser cancelada");
+        }
 
         this.status = ReservationStatus.CANCELLED;
     }

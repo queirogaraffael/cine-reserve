@@ -2,13 +2,22 @@ package com.example.cinema.api.domain.promotion;
 
 import com.example.cinema.api.domain.cinema.Cinema;
 import com.example.cinema.api.domain.movie.MovieSession;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.math.BigDecimal;
-import java.time.DayOfWeek;
 
 @Getter
 @NoArgsConstructor
@@ -46,7 +55,8 @@ public class Promotion {
     @Column(nullable = false)
     private boolean active = true;
 
-    public Promotion(String name, Cinema cinema, DayOfWeek dayOfWeek, BigDecimal discountPercentage) {
+    public Promotion(
+            String name, Cinema cinema, DayOfWeek dayOfWeek, BigDecimal discountPercentage) {
         this.name = name;
         this.cinema = cinema;
         this.dayOfWeek = dayOfWeek;
@@ -55,7 +65,8 @@ public class Promotion {
     }
 
     public boolean appliesTo(MovieSession session) {
-        if (!this.active || !this.cinema.getId().equals(session.getCinemaRoom().getCinema().getId())) {
+        if (!this.active
+                || !this.cinema.getId().equals(session.getCinemaRoom().getCinema().getId())) {
             return false;
         }
         if (this.targetSession != null) {

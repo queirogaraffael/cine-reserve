@@ -12,5 +12,4 @@ public class RoomResponseDTO {
     private Long id;
     private String name;
     private Long cinemaId;
-
 }

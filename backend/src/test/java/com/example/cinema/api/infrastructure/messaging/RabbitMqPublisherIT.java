@@ -5,5 +5,4 @@ import org.junit.jupiter.api.Tag;
 
 @Tag("integration")
 @Disabled
-public class RabbitMqPublisherIT {
-}
+public class RabbitMqPublisherIT {}

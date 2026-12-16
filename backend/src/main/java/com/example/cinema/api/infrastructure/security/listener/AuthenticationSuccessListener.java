@@ -6,7 +6,8 @@ import org.springframework.security.authentication.event.AuthenticationSuccessEv
 import org.springframework.stereotype.Component;
 
 @Component
-public class AuthenticationSuccessListener implements ApplicationListener<AuthenticationSuccessEvent> {
+public class AuthenticationSuccessListener
+        implements ApplicationListener<AuthenticationSuccessEvent> {
 
     private final LoginAttemptService loginAttemptService;
 

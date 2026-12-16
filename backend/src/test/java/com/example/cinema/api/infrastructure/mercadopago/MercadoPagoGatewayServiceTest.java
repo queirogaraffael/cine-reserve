@@ -1,33 +1,5 @@
 package com.example.cinema.api.infrastructure.mercadopago;
 
-import com.example.cinema.api.application.dto.payment.OrderPaymentContext;
-import com.example.cinema.api.application.dto.payment.PaymentUserContext;
-import com.example.cinema.api.application.dto.payment.requests.CardPaymentRequestDTO;
-import com.example.cinema.api.application.dto.payment.requests.PixPaymentRequestDTO;
-import com.example.cinema.api.shared.fixtures.PaymentFixture;
-import com.example.cinema.api.application.dto.payment.response.gateway.card.CardGatewayResult;
-import com.example.cinema.api.application.dto.payment.response.gateway.pix.PixGatewayResult;
-import com.example.cinema.api.domain.payment.exception.PaymentValidationException;
-import com.example.cinema.api.infrastructure.exception.ApiPagamentoException;
-import com.example.cinema.api.infrastructure.mercadopago.services.MercadoPagoGatewayService;
-import com.mercadopago.client.payment.PaymentClient;
-import com.mercadopago.exceptions.MPApiException;
-import com.mercadopago.exceptions.MPException;
-import com.mercadopago.resources.payment.Payment;
-import com.mercadopago.resources.payment.PaymentCard;
-import com.mercadopago.resources.payment.PaymentPointOfInteraction;
-import com.mercadopago.resources.payment.PaymentTransactionData;
-import org.junit.jupiter.api.Tag;
-import org.springframework.test.context.ActiveProfiles;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.util.ReflectionTestUtils;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -36,16 +8,41 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.example.cinema.api.application.dto.payment.OrderPaymentContext;
+import com.example.cinema.api.application.dto.payment.PaymentUserContext;
+import com.example.cinema.api.application.dto.payment.requests.CardPaymentRequestDTO;
+import com.example.cinema.api.application.dto.payment.requests.PixPaymentRequestDTO;
+import com.example.cinema.api.application.dto.payment.response.gateway.card.CardGatewayResult;
+import com.example.cinema.api.application.dto.payment.response.gateway.pix.PixGatewayResult;
+import com.example.cinema.api.domain.payment.exception.PaymentValidationException;
+import com.example.cinema.api.infrastructure.exception.ApiPagamentoException;
+import com.example.cinema.api.infrastructure.mercadopago.services.MercadoPagoGatewayService;
+import com.example.cinema.api.shared.fixtures.PaymentFixture;
+import com.mercadopago.client.payment.PaymentClient;
+import com.mercadopago.exceptions.MPApiException;
+import com.mercadopago.exceptions.MPException;
+import com.mercadopago.resources.payment.Payment;
+import com.mercadopago.resources.payment.PaymentCard;
+import com.mercadopago.resources.payment.PaymentPointOfInteraction;
+import com.mercadopago.resources.payment.PaymentTransactionData;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.util.ReflectionTestUtils;
+
 @Tag("unit")
 @ActiveProfiles("test")
 @ExtendWith(MockitoExtension.class)
 class MercadoPagoGatewayServiceTest {
 
-    @Mock
-    private PaymentClient paymentClientMercadoPago;
+    @Mock private PaymentClient paymentClientMercadoPago;
 
-    @InjectMocks
-    private MercadoPagoGatewayService service;
+    @InjectMocks private MercadoPagoGatewayService service;
 
     private OrderPaymentContext purchase;
     private PaymentUserContext user;
@@ -63,7 +60,8 @@ class MercadoPagoGatewayServiceTest {
     }
 
     @Test
-    void createPixPayment_deveRetornarPixGatewayResult_quandoPagamentoCriadoComSucesso() throws MPException, MPApiException {
+    void createPixPayment_deveRetornarPixGatewayResult_quandoPagamentoCriadoComSucesso()
+            throws MPException, MPApiException {
         PaymentTransactionData transactionData = mock(PaymentTransactionData.class);
         when(transactionData.getQrCode()).thenReturn("qr-code-string");
         when(transactionData.getQrCodeBase64()).thenReturn("qr-code-base64");
@@ -93,32 +91,40 @@ class MercadoPagoGatewayServiceTest {
     }
 
     @Test
-    void createPixPayment_deveLancarApiPagamentoException_quandoTransactionDataForNula() throws MPException, MPApiException {
+    void createPixPayment_deveLancarApiPagamentoException_quandoTransactionDataForNula()
+            throws MPException, MPApiException {
         Payment payment = mock(Payment.class);
         when(payment.getPointOfInteraction()).thenReturn(null);
 
         when(paymentClientMercadoPago.create(any(), any())).thenReturn(payment);
 
-        assertThrows(ApiPagamentoException.class,
+        assertThrows(
+                ApiPagamentoException.class,
                 () -> service.createPixPayment(purchase, user, pixRequest));
     }
 
     @Test
-    void createPixPayment_deveLancarApiPagamentoException_quandoMercadoPagoRetornarErro() throws MPException, MPApiException {
+    void createPixPayment_deveLancarApiPagamentoException_quandoMercadoPagoRetornarErro()
+            throws MPException, MPApiException {
         when(paymentClientMercadoPago.create(any(), any())).thenThrow(mock(MPApiException.class));
 
-        assertThrows(ApiPagamentoException.class,
+        assertThrows(
+                ApiPagamentoException.class,
                 () -> service.createPixPayment(purchase, user, pixRequest));
     }
 
     @Test
     void createPixPayment_deveLancarInvalidPaymentAmountException_quandoValorForZero() {
-        assertThrows(PaymentValidationException.class,
-                () -> service.createPixPayment(PaymentFixture.zeroPurchaseContext(), user, pixRequest));
+        assertThrows(
+                PaymentValidationException.class,
+                () ->
+                        service.createPixPayment(
+                                PaymentFixture.zeroPurchaseContext(), user, pixRequest));
     }
 
     @Test
-    void createCardPayment_deveRetornarCardGatewayResult_quandoPagamentoCriadoComSucesso() throws MPException, MPApiException {
+    void createCardPayment_deveRetornarCardGatewayResult_quandoPagamentoCriadoComSucesso()
+            throws MPException, MPApiException {
         Payment payment = mock(Payment.class);
         when(payment.getId()).thenReturn(456L);
         when(payment.getStatus()).thenReturn("approved");
@@ -141,7 +147,8 @@ class MercadoPagoGatewayServiceTest {
     }
 
     @Test
-    void createCardPayment_deveRetornarLastFourDigits_quandoCardNaoForNulo() throws MPException, MPApiException {
+    void createCardPayment_deveRetornarLastFourDigits_quandoCardNaoForNulo()
+            throws MPException, MPApiException {
 
         PaymentCard card = mock(PaymentCard.class);
         when(card.getLastFourDigits()).thenReturn("1234");
@@ -162,16 +169,21 @@ class MercadoPagoGatewayServiceTest {
     }
 
     @Test
-    void createCardPayment_deveLancarApiPagamentoException_quandoMercadoPagoRetornarErro() throws MPException, MPApiException {
+    void createCardPayment_deveLancarApiPagamentoException_quandoMercadoPagoRetornarErro()
+            throws MPException, MPApiException {
         when(paymentClientMercadoPago.create(any(), any())).thenThrow(mock(MPApiException.class));
 
-        assertThrows(ApiPagamentoException.class,
+        assertThrows(
+                ApiPagamentoException.class,
                 () -> service.createCardPayment(purchase, user, cardRequest));
     }
 
     @Test
     void createCardPayment_deveLancarInvalidPaymentAmountException_quandoValorForZero() {
-        assertThrows(PaymentValidationException.class,
-                () -> service.createCardPayment(PaymentFixture.zeroPurchaseContext(), user, cardRequest));
+        assertThrows(
+                PaymentValidationException.class,
+                () ->
+                        service.createCardPayment(
+                                PaymentFixture.zeroPurchaseContext(), user, cardRequest));
     }
 }

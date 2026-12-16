@@ -1,22 +1,35 @@
 package com.example.cinema.api.domain.user;
 
+import com.example.cinema.api.domain.cinema.Cinema;
+import com.example.cinema.api.domain.order.Order;
 import com.example.cinema.api.domain.user.exception.InvalidPasswordException;
 import com.example.cinema.api.domain.user.exception.PasswordReuseException;
 import com.example.cinema.api.domain.user.exception.UserUnderageException;
-import com.example.cinema.api.domain.order.Order;
-import com.example.cinema.api.domain.cinema.Cinema;
-import jakarta.persistence.*;
-import lombok.*;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
-
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 @Getter
 @NoArgsConstructor
@@ -46,8 +59,7 @@ public class User implements UserDetails {
     @Enumerated(EnumType.STRING)
     private Gender gender;
 
-    @Embedded
-    private Address address;
+    @Embedded private Address address;
 
     @Column(name = "email_confirmed", nullable = false)
     private boolean emailConfirmed = false;
@@ -76,7 +88,13 @@ public class User implements UserDetails {
     @JoinColumn(name = "cinema_id")
     private Cinema cinema;
 
-    public User(String name, String email, String password, String phone, LocalDate dataJoined, UserRole role) {
+    public User(
+            String name,
+            String email,
+            String password,
+            String phone,
+            LocalDate dataJoined,
+            UserRole role) {
         this.name = name;
         this.email = email != null ? email.trim().toLowerCase() : null;
         this.password = password;
@@ -87,8 +105,18 @@ public class User implements UserDetails {
         this.active = true;
     }
 
-    public User(String cpf, String name, String email, String password, String phone, Gender gender, Address address,
-            boolean emailConfirmed, LocalDate dataJoined, LocalDate birthdate, UserRole role) {
+    public User(
+            String cpf,
+            String name,
+            String email,
+            String password,
+            String phone,
+            Gender gender,
+            Address address,
+            boolean emailConfirmed,
+            LocalDate dataJoined,
+            LocalDate birthdate,
+            UserRole role) {
         this.cpf = cpf;
         this.name = name;
         this.email = email != null ? email.trim().toLowerCase() : null;
@@ -121,7 +149,8 @@ public class User implements UserDetails {
         if (birthdate != null) {
             LocalDate dezoitoAnosAtras = LocalDate.now().minusYears(18);
             if (birthdate.isAfter(dezoitoAnosAtras)) {
-                throw new UserUnderageException("O usuário deve ter pelo menos 18 anos completos.");
+                throw new UserUnderageException(
+                        "O usuÃ¡rio deve ter pelo menos 18 anos completos.");
             }
         }
     }
@@ -171,8 +200,9 @@ public class User implements UserDetails {
 
     @Override
     public boolean isAccountNonLocked() {
-        if (isLocked)
+        if (isLocked) {
             return false;
+        }
 
         return lockTime == null || !lockTime.isAfter(LocalDateTime.now());
     }
@@ -205,7 +235,7 @@ public class User implements UserDetails {
 
     public void changePassword(String newPassword) {
         if (newPassword == null || newPassword.isBlank()) {
-            throw new InvalidPasswordException("A senha não pode ser vazia.");
+            throw new InvalidPasswordException("A senha nÃ£o pode ser vazia.");
         }
 
         if (newPassword.equals(this.password)) {

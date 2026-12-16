@@ -16,14 +16,11 @@ public class RedisSerializerConfig {
         ObjectMapper objectMapper = new ObjectMapper();
 
         objectMapper.activateDefaultTyping(
-                objectMapper.getPolymorphicTypeValidator(),
-                ObjectMapper.DefaultTyping.NON_FINAL
-        );
+                objectMapper.getPolymorphicTypeValidator(), ObjectMapper.DefaultTyping.NON_FINAL);
 
         objectMapper.registerModule(new JavaTimeModule());
         objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
         return new GenericJackson2JsonRedisSerializer(objectMapper);
     }
-
 }

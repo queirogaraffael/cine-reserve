@@ -1,13 +1,33 @@
 package com.example.cinema.api.domain.movie;
 
 import com.example.cinema.api.domain.genre.Genre;
-import com.example.cinema.api.domain.movie.exception.*;
-import jakarta.persistence.*;
-import lombok.*;
-
+import com.example.cinema.api.domain.movie.exception.InvalidMovieDurationException;
+import com.example.cinema.api.domain.movie.exception.MovieDescriptionRequiredException;
+import com.example.cinema.api.domain.movie.exception.MovieGenreRequiredException;
+import com.example.cinema.api.domain.movie.exception.MovieRatingRequiredException;
+import com.example.cinema.api.domain.movie.exception.MovieTitleRequiredException;
+import com.example.cinema.api.domain.movie.exception.ReleaseDateRequiredException;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 @Getter
 @NoArgsConstructor
@@ -20,16 +40,11 @@ public class Movie {
     @EqualsAndHashCode.Include
     private Long id;
 
-    @Setter
-    private String title;
-    @Setter
-    private String description;
-    @Setter
-    private LocalDate releaseDate;
-    @Setter
-    private int duration;
-    @Setter
-    private String imageUrl;
+    @Setter private String title;
+    @Setter private String description;
+    @Setter private LocalDate releaseDate;
+    @Setter private int duration;
+    @Setter private String imageUrl;
 
     @Setter
     @Enumerated(EnumType.STRING)
@@ -55,24 +70,33 @@ public class Movie {
     @Setter(AccessLevel.NONE)
     private List<MovieExhibition> exhibitions = new ArrayList<>();
 
-    public Movie(String title, String description, LocalDate releaseDate, int duration, String imageUrl, Genre genre, MovieRating rating, boolean preRelease) {
+    public Movie(
+            String title,
+            String description,
+            LocalDate releaseDate,
+            int duration,
+            String imageUrl,
+            Genre genre,
+            MovieRating rating,
+            boolean preRelease) {
         if (title == null || title.isBlank()) {
-            throw new MovieTitleRequiredException("O título do filme é obrigatório.");
+            throw new MovieTitleRequiredException("O tÃ­tulo do filme Ã© obrigatÃ³rio.");
         }
         if (description == null || description.isBlank()) {
-            throw new MovieDescriptionRequiredException("A descrição do filme é obrigatória.");
+            throw new MovieDescriptionRequiredException("A descriÃ§Ã£o do filme Ã© obrigatÃ³ria.");
         }
         if (releaseDate == null) {
-            throw new ReleaseDateRequiredException("A data de lançamento é obrigatória.");
+            throw new ReleaseDateRequiredException("A data de lanÃ§amento Ã© obrigatÃ³ria.");
         }
         if (duration <= 0) {
-            throw new InvalidMovieDurationException("A duração do filme deve ser maior que zero.");
+            throw new InvalidMovieDurationException(
+                    "A duraÃ§Ã£o do filme deve ser maior que zero.");
         }
         if (genre == null) {
-            throw new MovieGenreRequiredException("O gênero do filme é obrigatório.");
+            throw new MovieGenreRequiredException("O gÃªnero do filme Ã© obrigatÃ³rio.");
         }
         if (rating == null) {
-            throw new MovieRatingRequiredException("A classificação indicativa é obrigatória.");
+            throw new MovieRatingRequiredException("A classificaÃ§Ã£o indicativa Ã© obrigatÃ³ria.");
         }
         this.title = title;
         this.description = description;

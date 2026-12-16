@@ -11,5 +11,4 @@ public class RoomUpdateDTO {
 
     private String name;
     private Long cinemaId;
-
 }

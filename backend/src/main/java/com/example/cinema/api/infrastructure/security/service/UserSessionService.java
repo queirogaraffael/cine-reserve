@@ -3,15 +3,17 @@ package com.example.cinema.api.infrastructure.security.service;
 import com.example.cinema.api.application.dto.login.UserSessionDTO;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.security.SecureRandom;
+import java.time.Instant;
+import java.util.Base64;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
-
-import java.security.SecureRandom;
-import java.time.Instant;
-import java.util.*;
-import java.util.concurrent.TimeUnit;
 
 @Service
 public class UserSessionService {
@@ -23,9 +25,12 @@ public class UserSessionService {
     private final HmacService hashService;
     private final ObjectMapper objectMapper;
 
-    private static final SecureRandom secureRandom = new SecureRandom();
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
-    public UserSessionService(@Qualifier("userSessionRedisTemplate") RedisTemplate<String, String> redisTemplate, HmacService hashService, ObjectMapper objectMapper) {
+    public UserSessionService(
+            @Qualifier("userSessionRedisTemplate") RedisTemplate<String, String> redisTemplate,
+            HmacService hashService,
+            ObjectMapper objectMapper) {
         this.redisTemplate = redisTemplate;
         this.hashService = hashService;
         this.objectMapper = objectMapper;
@@ -34,7 +39,7 @@ public class UserSessionService {
     public String createUserSession(UUID userId, String deviceId, String userAgent, String ip) {
         byte[] randomBytes = new byte[64];
 
-        secureRandom.nextBytes(randomBytes);
+        SECURE_RANDOM.nextBytes(randomBytes);
 
         String refreshToken = Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes);
 
@@ -46,7 +51,9 @@ public class UserSessionService {
             String sessionJson = objectMapper.writeValueAsString(session);
 
             // sessão do usuario
-            redisTemplate.opsForValue().set(buildTokenKey(hashedToken), sessionJson, refreshDays, TimeUnit.DAYS);
+            redisTemplate
+                    .opsForValue()
+                    .set(buildTokenKey(hashedToken), sessionJson, refreshDays, TimeUnit.DAYS);
 
             // para saber quantas/quais sessões atuais do usuario
             redisTemplate.opsForSet().add(buildUserSessionsKey(userId), hashedToken);
@@ -64,7 +71,9 @@ public class UserSessionService {
 
         String sessionJson = redisTemplate.opsForValue().get(buildTokenKey(hashedToken));
 
-        if (sessionJson == null) return null;
+        if (sessionJson == null) {
+            return null;
+        }
 
         try {
             return objectMapper.readValue(sessionJson, UserSessionDTO.class);
@@ -76,7 +85,9 @@ public class UserSessionService {
     public UUID getUserIdFromSession(String refreshToken) {
         UserSessionDTO session = getSession(refreshToken);
 
-        if (session == null) return null;
+        if (session == null) {
+            return null;
+        }
 
         return session.getUserId();
     }
@@ -100,7 +111,9 @@ public class UserSessionService {
         if (sessionJson != null) {
             try {
                 UserSessionDTO session = objectMapper.readValue(sessionJson, UserSessionDTO.class);
-                redisTemplate.opsForSet().remove(buildUserSessionsKey(session.getUserId()), hashedToken);
+                redisTemplate
+                        .opsForSet()
+                        .remove(buildUserSessionsKey(session.getUserId()), hashedToken);
             } catch (JsonProcessingException e) {
                 throw new IllegalStateException("Falha ao desserializar sessão de usuario", e);
             }
@@ -110,7 +123,9 @@ public class UserSessionService {
     public void invalidateAllUserSessions(UUID userId) {
         Set<String> tokens = redisTemplate.opsForSet().members(buildUserSessionsKey(userId));
 
-        if (tokens == null) return;
+        if (tokens == null) {
+            return;
+        }
 
         for (String hashedToken : tokens) {
             redisTemplate.delete(buildTokenKey(hashedToken));
@@ -124,7 +139,9 @@ public class UserSessionService {
 
         Set<String> tokens = redisTemplate.opsForSet().members(key);
 
-        if (tokens == null) return Set.of();
+        if (tokens == null) {
+            return Set.of();
+        }
 
         Set<String> valid = new HashSet<>();
 
@@ -146,5 +163,4 @@ public class UserSessionService {
     private String buildUserSessionsKey(UUID userId) {
         return "auth:user_sessions:" + userId;
     }
-
 }

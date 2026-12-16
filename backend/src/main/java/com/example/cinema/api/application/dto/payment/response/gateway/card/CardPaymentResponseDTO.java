@@ -1,9 +1,9 @@
 package com.example.cinema.api.application.dto.payment.response.gateway.card;
 
-
-import com.example.cinema.api.domain.payment.PaymentStatus;
 import com.example.cinema.api.application.dto.payment.response.PaymentResponseDTO;
-import lombok.*;
+import com.example.cinema.api.domain.payment.PaymentStatus;
+import lombok.Builder;
+import lombok.Value;
 
 @Value
 @Builder

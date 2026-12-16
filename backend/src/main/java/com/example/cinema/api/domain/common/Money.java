@@ -1,13 +1,12 @@
 package com.example.cinema.api.domain.common;
 
 import jakarta.persistence.Embeddable;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 
 @Embeddable
 @Getter
@@ -35,27 +34,37 @@ public class Money {
     }
 
     public Money add(Money other) {
-        if (other == null) return this;
+        if (other == null) {
+            return this;
+        }
         return new Money(this.amount.add(other.amount));
     }
 
     public Money subtract(Money other) {
-        if (other == null) return this;
+        if (other == null) {
+            return this;
+        }
         return new Money(this.amount.subtract(other.amount));
     }
 
     public boolean isGreaterThan(Money other) {
-        if (other == null) return true;
+        if (other == null) {
+            return true;
+        }
         return this.amount.compareTo(other.amount) > 0;
     }
 
     public boolean isGreaterThanOrEqual(Money other) {
-        if (other == null) return true;
+        if (other == null) {
+            return true;
+        }
         return this.amount.compareTo(other.amount) >= 0;
     }
 
     public boolean isLessThan(Money other) {
-        if (other == null) return false;
+        if (other == null) {
+            return false;
+        }
         return this.amount.compareTo(other.amount) < 0;
     }
 }

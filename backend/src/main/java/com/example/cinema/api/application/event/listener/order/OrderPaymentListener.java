@@ -20,9 +20,15 @@ public class OrderPaymentListener {
 
     @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
     public void onPaymentApproved(PaymentConfirmedEvent event) {
-        Order order = orderRepository.findById(event.orderId())
-                .orElseThrow(() -> new OrderNotFoundException("Pedido não encontrado para o evento de pagamento: " + event.orderId()));
-        
+        Order order =
+                orderRepository
+                        .findById(event.orderId())
+                        .orElseThrow(
+                                () ->
+                                        new OrderNotFoundException(
+                                                "Pedido não encontrado para o evento de pagamento: "
+                                                        + event.orderId()));
+
         order.moveToStatus(OrderStatus.CONFIRMED);
         orderRepository.save(order);
     }

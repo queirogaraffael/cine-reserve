@@ -8,11 +8,9 @@ import com.example.cinema.api.domain.payment.exception.OrderAlreadyPaidException
 import com.example.cinema.api.domain.payment.exception.OrderNotEligibleForRetryException;
 import com.example.cinema.api.domain.payment.exception.RetryLimitExceededException;
 import com.example.cinema.api.domain.payment.exception.RetryNotAllowedException;
-import com.example.cinema.api.domain.movie.exception.MovieSessionNoLongerAvailableException;
+import java.time.LocalDateTime;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
 
 @Service
 public class PaymentValidationService {
@@ -39,13 +37,16 @@ public class PaymentValidationService {
         }
 
         if (latestPayment == null) {
-            throw new RetryNotAllowedException("Nenhuma tentativa de pagamento anterior encontrada para este pedido.");
+            throw new RetryNotAllowedException(
+                    "Nenhuma tentativa de pagamento anterior encontrada para este pedido.");
         }
 
         PaymentStatus status = latestPayment.getPaymentStatus();
-        if (status == PaymentStatus.PENDING || status == PaymentStatus.IN_PROCESS
+        if (status == PaymentStatus.PENDING
+                || status == PaymentStatus.IN_PROCESS
                 || status == PaymentStatus.AUTHORIZED) {
-            throw new RetryNotAllowedException("Aguarde o processamento do pagamento atual antes de tentar novamente.");
+            throw new RetryNotAllowedException(
+                    "Aguarde o processamento do pagamento atual antes de tentar novamente.");
         }
 
         if (status == PaymentStatus.APPROVED) {
@@ -55,10 +56,15 @@ public class PaymentValidationService {
 
         if (totalAttempts >= maxRetryAttempts) {
             throw new RetryLimitExceededException(
-                    "Limite de " + maxRetryAttempts + " tentativas de pagamento atingido para este pedido.");
+                    "Limite de "
+                            + maxRetryAttempts
+                            + " tentativas de pagamento atingido para este pedido.");
         }
 
-        if (latestPayment.getPaymentDate().plusSeconds(minRetryIntervalSeconds).isAfter(LocalDateTime.now())) {
+        if (latestPayment
+                .getPaymentDate()
+                .plusSeconds(minRetryIntervalSeconds)
+                .isAfter(LocalDateTime.now())) {
             throw new RetryNotAllowedException(
                     "Aguarde " + minRetryIntervalSeconds + " segundos antes de tentar novamente.");
         }

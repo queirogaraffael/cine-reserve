@@ -1,10 +1,13 @@
 package com.example.cinema.api.controller;
 
-import org.springframework.security.test.context.support.WithMockUser;
-import com.example.cinema.api.domain.genre.Genre;
-import com.example.cinema.api.infrastructure.persistence.GenreRepositoryJpa;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.example.cinema.api.application.dto.genre.GenreRequestDTO;
 import com.example.cinema.api.application.dto.genre.GenreUpdateDTO;
+import com.example.cinema.api.domain.genre.Genre;
+import com.example.cinema.api.infrastructure.persistence.GenreRepositoryJpa;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -13,12 +16,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Tag("integration")
 @SpringBootTest
@@ -26,14 +26,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 class GenreControllerIT {
 
-    @Autowired
-    private MockMvc mockMvc;
+    @Autowired private MockMvc mockMvc;
 
-    @Autowired
-    private ObjectMapper objectMapper;
+    @Autowired private ObjectMapper objectMapper;
 
-    @Autowired
-    private GenreRepositoryJpa genreRepository;
+    @Autowired private GenreRepositoryJpa genreRepository;
 
     @BeforeEach
     void setup() throws Exception {
@@ -46,13 +43,13 @@ class GenreControllerIT {
 
         GenreRequestDTO genreRequestDTO = new GenreRequestDTO("Action");
 
-        mockMvc.perform(post("/api/genres")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(genreRequestDTO)))
+        mockMvc.perform(
+                        post("/api/genres")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(genreRequestDTO)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.name").value("Action"));
     }
-
 
     @Test
     @WithMockUser(roles = "ADMIN")
@@ -73,9 +70,7 @@ class GenreControllerIT {
         genreRepository.save(new Genre("Ação"));
         genreRepository.save(new Genre("Drama"));
 
-        mockMvc.perform(get("/api/genres")
-                        .param("page", "0")
-                        .param("size", "10"))
+        mockMvc.perform(get("/api/genres").param("page", "0").param("size", "10"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.length()").value(2));
     }
@@ -87,15 +82,15 @@ class GenreControllerIT {
         genreRepository.save(new Genre("Action"));
         genreRepository.save(new Genre("Adventure"));
 
-        mockMvc.perform(get("/api/genres/search")
-                        .param("name", "act")
-                        .param("page", "0")
-                        .param("size", "10"))
+        mockMvc.perform(
+                        get("/api/genres/search")
+                                .param("name", "act")
+                                .param("page", "0")
+                                .param("size", "10"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.length()").value(1))
                 .andExpect(jsonPath("$.content[0].name").value("Action"));
     }
-
 
     @Test
     @WithMockUser(roles = "ADMIN")
@@ -105,9 +100,10 @@ class GenreControllerIT {
 
         GenreUpdateDTO genreUpdateDTO = new GenreUpdateDTO("Action Adventure");
 
-        mockMvc.perform(put("/api/genres/{id}", generoSalvo.getId())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(genreUpdateDTO)))
+        mockMvc.perform(
+                        put("/api/genres/{id}", generoSalvo.getId())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(genreUpdateDTO)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Action Adventure"));
     }
@@ -121,12 +117,13 @@ class GenreControllerIT {
 
         GenreUpdateDTO genreUpdateDTO = new GenreUpdateDTO("Adventure");
 
-        mockMvc.perform(put("/api/genres/{id}", generoUmSalvo.getId())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(genreUpdateDTO)))
+        mockMvc.perform(
+                        put("/api/genres/{id}", generoUmSalvo.getId())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(genreUpdateDTO)))
                 .andExpect(status().isConflict());
     }
-    
+
     @Test
     @WithMockUser(roles = "ADMIN")
     void testDeleteGenre() throws Exception {
@@ -136,8 +133,7 @@ class GenreControllerIT {
         mockMvc.perform(delete("/api/genres/{id}", saved.getId()))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/genres/{id}", saved.getId()))
-                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/genres/{id}", saved.getId())).andExpect(status().isNotFound());
     }
 
     @Test
@@ -145,23 +141,21 @@ class GenreControllerIT {
     void testCreateGenre_ReturnsForbidden_WhenUserIsNotAdmin() throws Exception {
         GenreRequestDTO genreRequestDTO = new GenreRequestDTO("Action");
 
-        mockMvc.perform(post("/api/genres")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(genreRequestDTO)))
+        mockMvc.perform(
+                        post("/api/genres")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(genreRequestDTO)))
                 .andExpect(status().isForbidden());
     }
 
     @Test
     void testDeleteGenre_ReturnsUnauthorized_WhenAnonymous() throws Exception {
-        mockMvc.perform(delete("/api/genres/1"))
-                .andExpect(status().isUnauthorized());
+        mockMvc.perform(delete("/api/genres/1")).andExpect(status().isUnauthorized());
     }
 
     @Test
     @WithMockUser(roles = "USER")
     void testGetGenres_ReturnsForbidden_WhenUserIsNotAdmin() throws Exception {
-        mockMvc.perform(get("/api/genres"))
-                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/genres")).andExpect(status().isForbidden());
     }
-
 }

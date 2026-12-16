@@ -6,5 +6,6 @@ import com.example.cinema.api.application.dto.payment.requests.PixPaymentRequest
 import com.example.cinema.api.application.dto.payment.response.gateway.pix.PixGatewayResult;
 
 public interface PixPaymentGatewayPort {
-    PixGatewayResult createPixPayment(OrderPaymentContext purchase, PaymentUserContext user, PixPaymentRequestDTO request);
+    PixGatewayResult createPixPayment(
+            OrderPaymentContext purchase, PaymentUserContext user, PixPaymentRequestDTO request);
 }

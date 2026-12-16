@@ -1,10 +1,10 @@
 package com.example.cinema.api.controller;
 
-import com.example.cinema.api.application.dto.movieSession.MovieSessionRequestDTO;
-import com.example.cinema.api.infrastructure.security.AuthenticatedUser;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import java.util.List;
-import java.util.UUID;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.example.cinema.api.application.dto.moviesession.MovieSessionRequestDTO;
 import com.example.cinema.api.application.service.MovieSessionService;
 import com.example.cinema.api.domain.cinema.Cinema;
 import com.example.cinema.api.domain.genre.Genre;
@@ -20,6 +20,12 @@ import com.example.cinema.api.infrastructure.persistence.MovieExhibitionReposito
 import com.example.cinema.api.infrastructure.persistence.MovieRepositoryJpa;
 import com.example.cinema.api.infrastructure.persistence.MovieSessionRepositoryJpa;
 import com.example.cinema.api.infrastructure.persistence.RoomRepositoryJpa;
+import com.example.cinema.api.infrastructure.security.AuthenticatedUser;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -27,16 +33,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalTime;
-
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Tag("integration")
 @SpringBootTest
@@ -44,29 +43,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 class MovieSessionExhibitionControllerIT {
 
-    @Autowired
-    private MockMvc mockMvc;
+    @Autowired private MockMvc mockMvc;
 
-    @Autowired
-    private MovieRepositoryJpa movieRepositoryJpa;
+    @Autowired private MovieRepositoryJpa movieRepositoryJpa;
 
-    @Autowired
-    private RoomRepositoryJpa roomRepositoryJpa;
+    @Autowired private RoomRepositoryJpa roomRepositoryJpa;
 
-    @Autowired
-    private MovieSessionRepositoryJpa movieSessionRepositoryJpa;
+    @Autowired private MovieSessionRepositoryJpa movieSessionRepositoryJpa;
 
-    @Autowired
-    private MovieExhibitionRepositoryJpa movieExhibitionRepositoryJpa;
+    @Autowired private MovieExhibitionRepositoryJpa movieExhibitionRepositoryJpa;
 
-    @Autowired
-    private CinemaRepositoryJpa cinemaRepositoryJpa;
+    @Autowired private CinemaRepositoryJpa cinemaRepositoryJpa;
 
-    @Autowired
-    private GenreRepositoryJpa genreRepositoryJpa;
+    @Autowired private GenreRepositoryJpa genreRepositoryJpa;
 
-    @Autowired
-    private MovieSessionService movieSessionService;
+    @Autowired private MovieSessionService movieSessionService;
 
     private Long exhibitionId;
     private Long roomId;
@@ -80,17 +71,27 @@ class MovieSessionExhibitionControllerIT {
         cinemaRepositoryJpa.deleteAll();
         genreRepositoryJpa.deleteAll();
 
-        Genre genre = genreRepositoryJpa.save(new Genre("Ação"));
-        Cinema cinema = cinemaRepositoryJpa.save(new Cinema("Cinema Teste", "São Paulo", "SP", null));
-        Movie movie = movieRepositoryJpa.save(new Movie(
-                "Inception", "A dream within a dream.", LocalDate.of(2010, 7, 16),
-                148, "https://poster.url/inception.jpg", genre, MovieRating.A14, false));
+        Genre genre = genreRepositoryJpa.save(new Genre("AÃ§Ã£o"));
+        Cinema cinema =
+                cinemaRepositoryJpa.save(new Cinema("Cinema Teste", "SÃ£o Paulo", "SP", null));
+        Movie movie =
+                movieRepositoryJpa.save(
+                        new Movie(
+                                "Inception",
+                                "A dream within a dream.",
+                                LocalDate.of(2010, 7, 16),
+                                148,
+                                "https://poster.url/inception.jpg",
+                                genre,
+                                MovieRating.A14,
+                                false));
 
         Room room = roomRepositoryJpa.save(new Room("SALA 1", cinema));
         roomId = room.getId();
 
-        MovieExhibition exhibition = movieExhibitionRepositoryJpa.save(
-                new MovieExhibition(movie, cinema, MovieFormat.F2D, AudioType.DUBLADO));
+        MovieExhibition exhibition =
+                movieExhibitionRepositoryJpa.save(
+                        new MovieExhibition(movie, cinema, MovieFormat.F2D, AudioType.DUBLADO));
         exhibitionId = exhibition.getId();
     }
 
@@ -112,7 +113,11 @@ class MovieSessionExhibitionControllerIT {
         dto.setBasePrice(new BigDecimal("25.00"));
         dto.setRoomId(roomId);
         dto.setExhibitionId(exhibitionId);
-        AuthenticatedUser mockUser = new AuthenticatedUser(UUID.randomUUID(), List.of(new SimpleGrantedAuthority("ROLE_SUPER_ADMIN")), null);
+        AuthenticatedUser mockUser =
+                new AuthenticatedUser(
+                        UUID.randomUUID(),
+                        List.of(new SimpleGrantedAuthority("ROLE_SUPER_ADMIN")),
+                        null);
         movieSessionService.createSession(dto, mockUser);
     }
 
@@ -136,7 +141,7 @@ class MovieSessionExhibitionControllerIT {
     void shouldReturnUnavailableStatusForSessionWithinCutoffWindow() throws Exception {
         LocalTime start = LocalTime.now().plusMinutes(30);
         LocalTime end = start.plusMinutes(120);
-        
+
         if (end.isBefore(start)) {
             end = LocalTime.MAX;
         }
@@ -151,10 +156,13 @@ class MovieSessionExhibitionControllerIT {
     @Test
     void shouldNotReturnCancelledSessions() throws Exception {
         createSession(LocalDate.now().plusDays(1), LocalTime.of(20, 0), LocalTime.of(22, 0));
-        movieSessionRepositoryJpa.findAll().forEach(s -> {
-            s.setCanceled(true);
-            movieSessionRepositoryJpa.save(s);
-        });
+        movieSessionRepositoryJpa
+                .findAll()
+                .forEach(
+                        s -> {
+                            s.setCanceled(true);
+                            movieSessionRepositoryJpa.save(s);
+                        });
 
         mockMvc.perform(get("/api/exhibitions/{exhibitionId}/sessions", exhibitionId))
                 .andExpect(status().isOk())
@@ -189,6 +197,6 @@ class MovieSessionExhibitionControllerIT {
                 .andExpect(jsonPath("$.movieDetails.description").value("A dream within a dream."))
                 .andExpect(jsonPath("$.movieDetails.duration").value(148))
                 .andExpect(jsonPath("$.movieDetails.rating").value("A14"))
-                .andExpect(jsonPath("$.movieDetails.genre").value("Ação"));
+                .andExpect(jsonPath("$.movieDetails.genre").value("AÃ§Ã£o"));
     }
 }

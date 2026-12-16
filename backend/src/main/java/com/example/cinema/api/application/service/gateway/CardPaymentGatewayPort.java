@@ -6,5 +6,6 @@ import com.example.cinema.api.application.dto.payment.requests.CardPaymentReques
 import com.example.cinema.api.application.dto.payment.response.gateway.card.CardGatewayResult;
 
 public interface CardPaymentGatewayPort {
-    CardGatewayResult createCardPayment(OrderPaymentContext purchase, PaymentUserContext user, CardPaymentRequestDTO request);
+    CardGatewayResult createCardPayment(
+            OrderPaymentContext purchase, PaymentUserContext user, CardPaymentRequestDTO request);
 }

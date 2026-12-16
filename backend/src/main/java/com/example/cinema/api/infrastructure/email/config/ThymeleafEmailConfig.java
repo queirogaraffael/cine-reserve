@@ -26,5 +26,4 @@ public class ThymeleafEmailConfig {
         templateResolver.setCheckExistence(true);
         return templateResolver;
     }
-
 }

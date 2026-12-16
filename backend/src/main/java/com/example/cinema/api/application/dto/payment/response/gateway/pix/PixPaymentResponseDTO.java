@@ -1,10 +1,10 @@
 package com.example.cinema.api.application.dto.payment.response.gateway.pix;
 
-import com.example.cinema.api.domain.payment.PaymentStatus;
 import com.example.cinema.api.application.dto.payment.response.PaymentResponseDTO;
-import lombok.*;
-
+import com.example.cinema.api.domain.payment.PaymentStatus;
 import java.time.ZonedDateTime;
+import lombok.Builder;
+import lombok.Value;
 
 @Value
 @Builder

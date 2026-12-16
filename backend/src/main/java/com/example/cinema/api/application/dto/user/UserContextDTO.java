@@ -3,11 +3,10 @@ package com.example.cinema.api.application.dto.user;
 import com.example.cinema.api.domain.user.Address;
 import com.example.cinema.api.domain.user.Gender;
 import com.example.cinema.api.domain.user.UserRole;
+import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.util.UUID;
 
 @Data
 @AllArgsConstructor

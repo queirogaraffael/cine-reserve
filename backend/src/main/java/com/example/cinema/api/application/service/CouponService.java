@@ -10,12 +10,11 @@ import com.example.cinema.api.infrastructure.persistence.CinemaRepositoryJpa;
 import com.example.cinema.api.infrastructure.persistence.CouponRepositoryJpa;
 import com.example.cinema.api.infrastructure.persistence.UserRepositoryJpa;
 import com.example.cinema.api.infrastructure.security.AuthenticatedUser;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CouponService {
@@ -24,7 +23,10 @@ public class CouponService {
     private final CinemaRepositoryJpa cinemaRepository;
     private final UserRepositoryJpa userRepository;
 
-    public CouponService(CouponRepositoryJpa couponRepository, CinemaRepositoryJpa cinemaRepository, UserRepositoryJpa userRepository) {
+    public CouponService(
+            CouponRepositoryJpa couponRepository,
+            CinemaRepositoryJpa cinemaRepository,
+            UserRepositoryJpa userRepository) {
         this.couponRepository = couponRepository;
         this.cinemaRepository = cinemaRepository;
         this.userRepository = userRepository;
@@ -32,7 +34,8 @@ public class CouponService {
 
     @Transactional(readOnly = true)
     public List<CouponResponseDTO> getAvailableCouponsByUserId(UUID userId) {
-        return couponRepository.findByUserIdAndStatusAndActiveTrue(userId, CouponStatus.AVAILABLE)
+        return couponRepository
+                .findByUserIdAndStatusAndActiveTrue(userId, CouponStatus.AVAILABLE)
                 .stream()
                 .map(this::mapToDTO)
                 .collect(Collectors.toList());
@@ -40,18 +43,20 @@ public class CouponService {
 
     @Transactional
     public CouponResponseDTO createCoupon(CouponCreateDTO data, AuthenticatedUser adminUser) {
-        String code = (data.getCode() != null && !data.getCode().isBlank()) 
-                ? data.getCode() 
-                : generateUniqueCode();
+        String code =
+                (data.getCode() != null && !data.getCode().isBlank())
+                        ? data.getCode()
+                        : generateUniqueCode();
 
         if (couponRepository.existsByCode(code)) {
             throw new IllegalArgumentException("O código do cupom já existe");
         }
 
         Long finalCinemaId = data.getCinemaId();
-        
-        boolean isCinemaAdmin = adminUser.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_CINEMA_ADMIN"));
+
+        boolean isCinemaAdmin =
+                adminUser.getAuthorities().stream()
+                        .anyMatch(a -> a.getAuthority().equals("ROLE_CINEMA_ADMIN"));
 
         if (isCinemaAdmin) {
             finalCinemaId = adminUser.getCinemaId();
@@ -62,26 +67,37 @@ public class CouponService {
 
         Cinema cinema = null;
         if (finalCinemaId != null) {
-            cinema = cinemaRepository.findById(finalCinemaId)
-                    .orElseThrow(() -> new IllegalArgumentException("ID do cinema não encontrado"));
+            cinema =
+                    cinemaRepository
+                            .findById(finalCinemaId)
+                            .orElseThrow(
+                                    () ->
+                                            new IllegalArgumentException(
+                                                    "ID do cinema não encontrado"));
         }
 
         User targetUser = null;
         if (data.getUserId() != null) {
-            targetUser = userRepository.findById(data.getUserId())
-                    .orElseThrow(() -> new IllegalArgumentException("ID do usuário não encontrado"));
+            targetUser =
+                    userRepository
+                            .findById(data.getUserId())
+                            .orElseThrow(
+                                    () ->
+                                            new IllegalArgumentException(
+                                                    "ID do usuário não encontrado"));
         }
 
-        Coupon coupon = Coupon.builder()
-                .code(code)
-                .description(data.getDescription())
-                .discountType(data.getDiscountType())
-                .discountValue(data.getDiscountValue())
-                .expirationDate(data.getExpirationDate())
-                .user(targetUser)
-                .cinema(cinema)
-                .status(CouponStatus.AVAILABLE)
-                .build();
+        Coupon coupon =
+                Coupon.builder()
+                        .code(code)
+                        .description(data.getDescription())
+                        .discountType(data.getDiscountType())
+                        .discountValue(data.getDiscountValue())
+                        .expirationDate(data.getExpirationDate())
+                        .user(targetUser)
+                        .cinema(cinema)
+                        .status(CouponStatus.AVAILABLE)
+                        .build();
 
         Coupon saved = couponRepository.save(coupon);
         return mapToDTO(saved);
@@ -89,11 +105,14 @@ public class CouponService {
 
     @Transactional
     public void toggleCouponStatus(Long id, boolean active, AuthenticatedUser adminUser) {
-        Coupon coupon = couponRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Cupom não encontrado"));
+        Coupon coupon =
+                couponRepository
+                        .findById(id)
+                        .orElseThrow(() -> new IllegalArgumentException("Cupom não encontrado"));
 
-        boolean isCinemaAdmin = adminUser.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_CINEMA_ADMIN"));
+        boolean isCinemaAdmin =
+                adminUser.getAuthorities().stream()
+                        .anyMatch(a -> a.getAuthority().equals("ROLE_CINEMA_ADMIN"));
 
         if (isCinemaAdmin) {
             Long adminCinemaId = adminUser.getCinemaId();
@@ -107,7 +126,7 @@ public class CouponService {
         } else {
             coupon.deactivate();
         }
-        
+
         couponRepository.save(coupon);
     }
 

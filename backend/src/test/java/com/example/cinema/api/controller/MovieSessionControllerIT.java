@@ -1,6 +1,11 @@
 package com.example.cinema.api.controller;
 
-import com.example.cinema.api.application.dto.movieSession.MovieSessionRequestDTO;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.example.cinema.api.application.dto.moviesession.MovieSessionRequestDTO;
 import com.example.cinema.api.domain.cinema.Cinema;
 import com.example.cinema.api.domain.genre.Genre;
 import com.example.cinema.api.domain.movie.AudioType;
@@ -11,7 +16,11 @@ import com.example.cinema.api.domain.movie.MovieRating;
 import com.example.cinema.api.domain.movie.MovieSession;
 import com.example.cinema.api.domain.room.Room;
 import com.example.cinema.api.infrastructure.persistence.*;
+import com.example.cinema.api.shared.fixtures.WithMockAuthenticatedUser;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -20,18 +29,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
-import com.example.cinema.api.shared.fixtures.WithMockAuthenticatedUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalTime;
-
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 @Tag("integration")
 @SpringBootTest
@@ -39,29 +38,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 class MovieSessionControllerIT {
 
-    @Autowired
-    private MockMvc mockMvc;
+    @Autowired private MockMvc mockMvc;
 
-    @Autowired
-    private ObjectMapper objectMapper;
+    @Autowired private ObjectMapper objectMapper;
 
-    @Autowired
-    private MovieRepositoryJpa movieRepositoryJpa;
+    @Autowired private MovieRepositoryJpa movieRepositoryJpa;
 
-    @Autowired
-    private RoomRepositoryJpa roomRepositoryJpa;
+    @Autowired private RoomRepositoryJpa roomRepositoryJpa;
 
-    @Autowired
-    private CinemaRepositoryJpa cinemaRepositoryJpa;
+    @Autowired private CinemaRepositoryJpa cinemaRepositoryJpa;
 
-    @Autowired
-    private GenreRepositoryJpa genreRepositoryJpa;
+    @Autowired private GenreRepositoryJpa genreRepositoryJpa;
 
-    @Autowired
-    private MovieExhibitionRepositoryJpa movieExhibitionRepositoryJpa;
+    @Autowired private MovieExhibitionRepositoryJpa movieExhibitionRepositoryJpa;
 
-    @Autowired
-    private MovieSessionRepositoryJpa movieSessionRepositoryJpa;
+    @Autowired private MovieSessionRepositoryJpa movieSessionRepositoryJpa;
 
     private Cinema cinema;
     private Room room;
@@ -78,13 +69,23 @@ class MovieSessionControllerIT {
         roomRepositoryJpa.deleteAll();
         cinemaRepositoryJpa.deleteAll();
 
-        cinema = cinemaRepositoryJpa.save(new Cinema("Cinema Itaquera", "São Paulo", "SP", null));
+        cinema = cinemaRepositoryJpa.save(new Cinema("Cinema Itaquera", "SÃ£o Paulo", "SP", null));
         room = roomRepositoryJpa.save(new Room("Sala 1", cinema));
-        genre = genreRepositoryJpa.save(new Genre("Ação"));
-        movie = movieRepositoryJpa
-                .save(new Movie("Matrix", "Ficção", LocalDate.now(), 130, "url", genre, MovieRating.A14, false));
-        exhibition = movieExhibitionRepositoryJpa
-                .save(new MovieExhibition(movie, cinema, MovieFormat.F2D, AudioType.LEGENDADO));
+        genre = genreRepositoryJpa.save(new Genre("AÃ§Ã£o"));
+        movie =
+                movieRepositoryJpa.save(
+                        new Movie(
+                                "Matrix",
+                                "FicÃ§Ã£o",
+                                LocalDate.now(),
+                                130,
+                                "url",
+                                genre,
+                                MovieRating.A14,
+                                false));
+        exhibition =
+                movieExhibitionRepositoryJpa.save(
+                        new MovieExhibition(movie, cinema, MovieFormat.F2D, AudioType.LEGENDADO));
     }
 
     @AfterEach
@@ -108,9 +109,10 @@ class MovieSessionControllerIT {
         dto.setRoomId(room.getId());
         dto.setExhibitionId(exhibition.getId());
 
-        mockMvc.perform(post("/api/sessions")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(dto)))
+        mockMvc.perform(
+                        post("/api/sessions")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").exists())
                 .andExpect(jsonPath("$.basePrice").value(25.0));
@@ -127,9 +129,10 @@ class MovieSessionControllerIT {
         dto.setRoomId(room.getId());
         dto.setExhibitionId(exhibition.getId());
 
-        mockMvc.perform(post("/api/sessions")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(dto)))
+        mockMvc.perform(
+                        post("/api/sessions")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isForbidden());
     }
 
@@ -137,9 +140,10 @@ class MovieSessionControllerIT {
     void testCreateMovieSession_Unauthorized() throws Exception {
         MovieSessionRequestDTO dto = new MovieSessionRequestDTO();
 
-        mockMvc.perform(post("/api/sessions")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(dto)))
+        mockMvc.perform(
+                        post("/api/sessions")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -154,9 +158,10 @@ class MovieSessionControllerIT {
         dto.setRoomId(room.getId());
         dto.setExhibitionId(exhibition.getId());
 
-        mockMvc.perform(post("/api/sessions")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(dto)))
+        mockMvc.perform(
+                        post("/api/sessions")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isBadRequest());
     }
 
@@ -165,17 +170,25 @@ class MovieSessionControllerIT {
     void testCreateMovieSession_BadRequest_NullField() throws Exception {
         MovieSessionRequestDTO dto = new MovieSessionRequestDTO();
 
-        mockMvc.perform(post("/api/sessions")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(dto)))
+        mockMvc.perform(
+                        post("/api/sessions")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
     @WithMockAuthenticatedUser(roles = "USER")
     void testGetMovieSessionById_Success() throws Exception {
-        MovieSession session = movieSessionRepositoryJpa.save(new MovieSession(LocalDate.now().plusDays(1),
-                LocalTime.of(10, 0), LocalTime.of(12, 0), new BigDecimal("20"), room, exhibition));
+        MovieSession session =
+                movieSessionRepositoryJpa.save(
+                        new MovieSession(
+                                LocalDate.now().plusDays(1),
+                                LocalTime.of(10, 0),
+                                LocalTime.of(12, 0),
+                                new BigDecimal("20"),
+                                room,
+                                exhibition));
 
         mockMvc.perform(get("/api/sessions/{id}", session.getId()))
                 .andExpect(status().isOk())
@@ -185,15 +198,21 @@ class MovieSessionControllerIT {
     @Test
     @WithMockAuthenticatedUser(roles = "USER")
     void testGetMovieSessionById_NotFound() throws Exception {
-        mockMvc.perform(get("/api/sessions/{id}", 99999L))
-                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/sessions/{id}", 99999L)).andExpect(status().isNotFound());
     }
 
     @Test
     @WithMockAuthenticatedUser(roles = "USER")
     void testGetAvailableSeats_Success() throws Exception {
-        MovieSession session = movieSessionRepositoryJpa.save(new MovieSession(LocalDate.now().plusDays(1),
-                LocalTime.of(10, 0), LocalTime.of(12, 0), new BigDecimal("20"), room, exhibition));
+        MovieSession session =
+                movieSessionRepositoryJpa.save(
+                        new MovieSession(
+                                LocalDate.now().plusDays(1),
+                                LocalTime.of(10, 0),
+                                LocalTime.of(12, 0),
+                                new BigDecimal("20"),
+                                room,
+                                exhibition));
 
         mockMvc.perform(get("/api/sessions/{id}/seats", session.getId()))
                 .andExpect(status().isOk());
@@ -208,8 +227,15 @@ class MovieSessionControllerIT {
     @Test
     @WithMockAuthenticatedUser(roles = "USER")
     void testGetTicketTypes_Success() throws Exception {
-        MovieSession session = movieSessionRepositoryJpa.save(new MovieSession(LocalDate.now().plusDays(1),
-                LocalTime.of(10, 0), LocalTime.of(12, 0), new BigDecimal("20"), room, exhibition));
+        MovieSession session =
+                movieSessionRepositoryJpa.save(
+                        new MovieSession(
+                                LocalDate.now().plusDays(1),
+                                LocalTime.of(10, 0),
+                                LocalTime.of(12, 0),
+                                new BigDecimal("20"),
+                                room,
+                                exhibition));
 
         mockMvc.perform(get("/api/sessions/{id}/ticket-types", session.getId()))
                 .andExpect(status().isOk());

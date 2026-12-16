@@ -1,5 +1,9 @@
 package com.example.cinema.api.application.service;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
 import com.example.cinema.api.application.dto.coupon.CouponCreateDTO;
 import com.example.cinema.api.application.dto.coupon.CouponResponseDTO;
 import com.example.cinema.api.domain.cinema.Cinema;
@@ -9,6 +13,10 @@ import com.example.cinema.api.infrastructure.persistence.CinemaRepositoryJpa;
 import com.example.cinema.api.infrastructure.persistence.CouponRepositoryJpa;
 import com.example.cinema.api.infrastructure.persistence.UserRepositoryJpa;
 import com.example.cinema.api.infrastructure.security.AuthenticatedUser;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,29 +26,16 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-
 @ExtendWith(MockitoExtension.class)
 class CouponServiceTest {
 
-    @Mock
-    private CouponRepositoryJpa couponRepository;
+    @Mock private CouponRepositoryJpa couponRepository;
 
-    @Mock
-    private CinemaRepositoryJpa cinemaRepository;
+    @Mock private CinemaRepositoryJpa cinemaRepository;
 
-    @Mock
-    private UserRepositoryJpa userRepository;
+    @Mock private UserRepositoryJpa userRepository;
 
-    @InjectMocks
-    private CouponService couponService;
+    @InjectMocks private CouponService couponService;
 
     private UUID userId;
     private Long cinemaId;
@@ -53,18 +48,28 @@ class CouponServiceTest {
 
     @Test
     void shouldCreateCouponAsSuperAdmin_Global() {
-        AuthenticatedUser superAdmin = new AuthenticatedUser(userId,
-                List.of(new SimpleGrantedAuthority("ROLE_SUPER_ADMIN")), null);
+        AuthenticatedUser superAdmin =
+                new AuthenticatedUser(
+                        userId, List.of(new SimpleGrantedAuthority("ROLE_SUPER_ADMIN")), null);
 
-        CouponCreateDTO dto = new CouponCreateDTO(
-                "GLOBAL10", "10% de desconto global", DiscountType.PERCENTAGE, new BigDecimal("10.0"), null, null, null);
+        CouponCreateDTO dto =
+                new CouponCreateDTO(
+                        "GLOBAL10",
+                        "10% de desconto global",
+                        DiscountType.PERCENTAGE,
+                        new BigDecimal("10.0"),
+                        null,
+                        null,
+                        null);
 
         when(couponRepository.existsByCode("GLOBAL10")).thenReturn(false);
-        when(couponRepository.save(any(Coupon.class))).thenAnswer(i -> {
-            Coupon c = i.getArgument(0);
-            c.setId(10L);
-            return c;
-        });
+        when(couponRepository.save(any(Coupon.class)))
+                .thenAnswer(
+                        i -> {
+                            Coupon c = i.getArgument(0);
+                            c.setId(10L);
+                            return c;
+                        });
 
         CouponResponseDTO response = couponService.createCoupon(dto, superAdmin);
 
@@ -79,19 +84,29 @@ class CouponServiceTest {
 
     @Test
     void shouldForceCinemaIdForCinemaAdmin() {
-        AuthenticatedUser cinemaAdmin = new AuthenticatedUser(userId,
-                List.of(new SimpleGrantedAuthority("ROLE_CINEMA_ADMIN")), cinemaId);
+        AuthenticatedUser cinemaAdmin =
+                new AuthenticatedUser(
+                        userId, List.of(new SimpleGrantedAuthority("ROLE_CINEMA_ADMIN")), cinemaId);
 
-        CouponCreateDTO dto = new CouponCreateDTO(
-                null, "Desconto fixo", DiscountType.FIXED_VALUE, new BigDecimal("5.0"), null, null, null);
+        CouponCreateDTO dto =
+                new CouponCreateDTO(
+                        null,
+                        "Desconto fixo",
+                        DiscountType.FIXED_VALUE,
+                        new BigDecimal("5.0"),
+                        null,
+                        null,
+                        null);
 
         when(couponRepository.existsByCode(anyString())).thenReturn(false);
         when(cinemaRepository.findById(cinemaId)).thenReturn(Optional.of(new Cinema()));
-        when(couponRepository.save(any(Coupon.class))).thenAnswer(i -> {
-            Coupon c = i.getArgument(0);
-            c.setId(20L);
-            return c;
-        });
+        when(couponRepository.save(any(Coupon.class)))
+                .thenAnswer(
+                        i -> {
+                            Coupon c = i.getArgument(0);
+                            c.setId(20L);
+                            return c;
+                        });
 
         CouponResponseDTO response = couponService.createCoupon(dto, cinemaAdmin);
 
@@ -105,22 +120,32 @@ class CouponServiceTest {
 
     @Test
     void shouldThrowExceptionIfCinemaIdNotFound() {
-        AuthenticatedUser cinemaAdmin = new AuthenticatedUser(userId,
-                List.of(new SimpleGrantedAuthority("ROLE_CINEMA_ADMIN")), cinemaId);
+        AuthenticatedUser cinemaAdmin =
+                new AuthenticatedUser(
+                        userId, List.of(new SimpleGrantedAuthority("ROLE_CINEMA_ADMIN")), cinemaId);
 
-        CouponCreateDTO dto = new CouponCreateDTO(
-                null, "Desconto fixo", DiscountType.FIXED_VALUE, new BigDecimal("5.0"), null, null, null);
+        CouponCreateDTO dto =
+                new CouponCreateDTO(
+                        null,
+                        "Desconto fixo",
+                        DiscountType.FIXED_VALUE,
+                        new BigDecimal("5.0"),
+                        null,
+                        null,
+                        null);
 
         when(couponRepository.existsByCode(anyString())).thenReturn(false);
         when(cinemaRepository.findById(cinemaId)).thenReturn(Optional.empty());
 
-        assertThrows(IllegalArgumentException.class, () -> couponService.createCoupon(dto, cinemaAdmin));
+        assertThrows(
+                IllegalArgumentException.class, () -> couponService.createCoupon(dto, cinemaAdmin));
     }
 
     @Test
     void shouldToggleCouponStatusAsSuperAdmin() {
-        AuthenticatedUser superAdmin = new AuthenticatedUser(userId,
-                List.of(new SimpleGrantedAuthority("ROLE_SUPER_ADMIN")), null);
+        AuthenticatedUser superAdmin =
+                new AuthenticatedUser(
+                        userId, List.of(new SimpleGrantedAuthority("ROLE_SUPER_ADMIN")), null);
 
         Coupon coupon = new Coupon();
         coupon.setId(10L);
@@ -136,8 +161,9 @@ class CouponServiceTest {
 
     @Test
     void shouldFailToggleCouponStatusForCinemaAdminOtherCinema() {
-        AuthenticatedUser cinemaAdmin = new AuthenticatedUser(userId,
-                List.of(new SimpleGrantedAuthority("ROLE_CINEMA_ADMIN")), 99L);
+        AuthenticatedUser cinemaAdmin =
+                new AuthenticatedUser(
+                        userId, List.of(new SimpleGrantedAuthority("ROLE_CINEMA_ADMIN")), 99L);
 
         Cinema cinema = new Cinema();
         org.springframework.test.util.ReflectionTestUtils.setField(cinema, "id", 1L);
@@ -148,6 +174,8 @@ class CouponServiceTest {
 
         when(couponRepository.findById(10L)).thenReturn(Optional.of(coupon));
 
-        assertThrows(SecurityException.class, () -> couponService.toggleCouponStatus(10L, false, cinemaAdmin));
+        assertThrows(
+                SecurityException.class,
+                () -> couponService.toggleCouponStatus(10L, false, cinemaAdmin));
     }
 }

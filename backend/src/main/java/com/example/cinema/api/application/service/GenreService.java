@@ -1,23 +1,22 @@
 package com.example.cinema.api.application.service;
 
-import com.example.cinema.api.domain.genre.Genre;
-import com.example.cinema.api.domain.genre.exception.GenreNotFoundException;
-import com.example.cinema.api.infrastructure.persistence.GenreRepositoryJpa;
 import com.example.cinema.api.application.dto.genre.GenreRequestDTO;
 import com.example.cinema.api.application.dto.genre.GenreResponseDTO;
 import com.example.cinema.api.application.dto.genre.GenreUpdateDTO;
-import com.example.cinema.api.domain.genre.exception.GenreAlreadyExistsException;
 import com.example.cinema.api.application.mapper.GenreMapper;
+import com.example.cinema.api.domain.genre.Genre;
+import com.example.cinema.api.domain.genre.exception.GenreAlreadyExistsException;
+import com.example.cinema.api.domain.genre.exception.GenreNotFoundException;
+import com.example.cinema.api.infrastructure.persistence.GenreRepositoryJpa;
+import java.util.Objects;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Objects;
 
 @Service
 public class GenreService {
@@ -42,8 +41,10 @@ public class GenreService {
     @Transactional(readOnly = true)
     @Cacheable(value = "genres", key = "#id")
     public GenreResponseDTO findById(Long id) {
-        Genre genre = genreRepository.findByIdAndActiveTrue(id)
-                .orElseThrow(() -> new GenreNotFoundException("Gênero não encontrado"));
+        Genre genre =
+                genreRepository
+                        .findByIdAndActiveTrue(id)
+                        .orElseThrow(() -> new GenreNotFoundException("Gênero não encontrado"));
         return genreMapper.toDTO(genre);
     }
 
@@ -56,22 +57,27 @@ public class GenreService {
     @Transactional(readOnly = true)
     public Page<GenreResponseDTO> findByNameContainingIgnoreCase(String name, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
-        return genreRepository.findByNameContainingIgnoreCaseAndActiveTrue(name, pageable).map(genreMapper::toDTO);
+        return genreRepository
+                .findByNameContainingIgnoreCaseAndActiveTrue(name, pageable)
+                .map(genreMapper::toDTO);
     }
 
     @Transactional
     @CachePut(value = "genres", key = "#id")
     public GenreResponseDTO update(Long id, GenreUpdateDTO dto) {
-        Genre genre = genreRepository.findByIdAndActiveTrue(id)
-                .orElseThrow(() -> new GenreNotFoundException("Gênero não encontrado"));
+        Genre genre =
+                genreRepository
+                        .findByIdAndActiveTrue(id)
+                        .orElseThrow(() -> new GenreNotFoundException("Gênero não encontrado"));
 
-        if(genreRepository.existsByName(dto.getName()) && !Objects.equals(dto.getName(), genre.getName())){
-            throw new GenreAlreadyExistsException("Gênero com o nome " + dto.getName() + " já existe");
+        if (genreRepository.existsByName(dto.getName())
+                && !Objects.equals(dto.getName(), genre.getName())) {
+            throw new GenreAlreadyExistsException(
+                    "Gênero com o nome " + dto.getName() + " já existe");
         }
 
         genreMapper.updateEntityFromDTO(dto, genre);
         return genreMapper.toDTO(genreRepository.save(genre));
-
     }
 
     @Transactional
@@ -82,6 +88,4 @@ public class GenreService {
         }
         genreRepository.softDelete(id);
     }
-
 }
-

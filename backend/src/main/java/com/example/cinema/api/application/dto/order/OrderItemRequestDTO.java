@@ -9,8 +9,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class OrderItemRequestDTO {
 
-    @NotNull
-    private Long ticketTypeId;
+    @NotNull private Long ticketTypeId;
 
     @NotNull
     @Min(1)

@@ -3,15 +3,12 @@ package com.example.cinema.api.infrastructure.mercadopago;
 import com.example.cinema.api.shared.util.HmacUtils;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-
 import java.time.Instant;
 import java.util.Locale;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 @Component
 public class MercadoPagoWebhookValidator {
@@ -43,14 +40,14 @@ public class MercadoPagoWebhookValidator {
             return false;
         }
 
-        String manifest = "id:" + extractDataId(payload) + ";request-id:" + requestId + ";ts:" + ts + ";";
+        String manifest =
+                "id:" + extractDataId(payload) + ";request-id:" + requestId + ";ts:" + ts + ";";
 
         String computed = HmacUtils.compute(manifest, secret);
 
         return MessageDigest.isEqual(
                 computed.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8),
-                v1.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8)
-        );
+                v1.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8));
     }
 
     private boolean isTimestampOutOfTolerance(String ts) {

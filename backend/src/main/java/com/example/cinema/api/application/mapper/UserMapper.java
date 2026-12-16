@@ -1,8 +1,8 @@
 package com.example.cinema.api.application.mapper;
 
-import com.example.cinema.api.domain.user.User;
 import com.example.cinema.api.application.dto.user.UserCreatedResponseDTO;
 import com.example.cinema.api.application.dto.user.UserResponseDTO;
+import com.example.cinema.api.domain.user.User;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")

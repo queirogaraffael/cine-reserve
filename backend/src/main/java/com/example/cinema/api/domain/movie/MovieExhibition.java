@@ -2,18 +2,35 @@ package com.example.cinema.api.domain.movie;
 
 import com.example.cinema.api.domain.cinema.Cinema;
 import com.example.cinema.api.domain.movie.exception.MovieExhibitionDataRequiredException;
-import jakarta.persistence.*;
-import lombok.*;
-
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 @Getter
 @NoArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-@Table(uniqueConstraints = {
-    @UniqueConstraint(columnNames = {"movie_id", "cinema_id", "format", "audio"})
-})
+@Table(
+        uniqueConstraints = {
+            @UniqueConstraint(columnNames = {"movie_id", "cinema_id", "format", "audio"})
+        })
 @Entity
 public class MovieExhibition {
 
@@ -53,7 +70,8 @@ public class MovieExhibition {
 
     public MovieExhibition(Movie movie, Cinema cinema, MovieFormat format, AudioType audio) {
         if (movie == null || cinema == null || format == null || audio == null) {
-            throw new MovieExhibitionDataRequiredException("Filme, cinema, formato e áudio são obrigatórios para criar uma exibição.");
+            throw new MovieExhibitionDataRequiredException(
+                    "Filme, cinema, formato e Ã¡udio sÃ£o obrigatÃ³rios para criar uma exibiÃ§Ã£o.");
         }
         this.movie = movie;
         this.cinema = cinema;
