@@ -44,8 +44,7 @@ jobs:
       - name: Run Checkstyle and SonarQube analysis
         working-directory: backend
         run: >-
-          chmod +x mvnw &&
-          ./mvnw checkstyle:check org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+          mvn checkstyle:check org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
           -Dsonar.organization=${{ steps.auth.outputs.organization }}
           -Dsonar.projectKey=${{ steps.auth.outputs.project-key }}
           -pl . --no-transfer-progress

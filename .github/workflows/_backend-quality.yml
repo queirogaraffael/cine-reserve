@@ -21,4 +21,4 @@ jobs:
 
       - name: Run Spotless and Checkstyle
         working-directory: backend
-        run: chmod +x mvnw && ./mvnw spotless:check checkstyle:check -pl . --no-transfer-progress
+        run: mvn spotless:check checkstyle:check -pl . --no-transfer-progress
