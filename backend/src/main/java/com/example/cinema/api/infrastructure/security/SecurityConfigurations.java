@@ -81,6 +81,13 @@ public class SecurityConfigurations {
                                                 "/webjars/**")
                                         .permitAll()
 
+                                        // Actuator / Observabilidade
+                                        .requestMatchers(
+                                                "/actuator/health",
+                                                "/actuator/health/**",
+                                                "/actuator/prometheus")
+                                        .permitAll()
+
                                         // O restante exige autenticação
                                         .anyRequest()
                                         .authenticated())
