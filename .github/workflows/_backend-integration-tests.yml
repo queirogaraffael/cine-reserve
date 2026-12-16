@@ -24,7 +24,7 @@ jobs:
 
       - name: Run integration tests
         working-directory: backend
-        run: chmod +x mvnw && ./mvnw verify -pl . --no-transfer-progress -Dsurefire.skip=true
+        run: mvn verify -pl . --no-transfer-progress -Dsurefire.skip=true
 
       - name: Upload integration test reports
         if: always()

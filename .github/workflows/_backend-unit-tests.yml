@@ -21,7 +21,7 @@ jobs:
 
       - name: Run unit, architecture tests and JaCoCo report
         working-directory: backend
-        run: chmod +x mvnw && ./mvnw test jacoco:report -pl . --no-transfer-progress
+        run: mvn test jacoco:report -pl . --no-transfer-progress
 
       - name: Upload unit test reports
         if: always()
