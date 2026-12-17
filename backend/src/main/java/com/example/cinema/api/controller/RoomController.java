@@ -3,7 +3,11 @@ package com.example.cinema.api.controller;
 import com.example.cinema.api.dto.room.RoomRequestDTO;
 import com.example.cinema.api.dto.room.RoomResponseDTO;
 import com.example.cinema.api.security.AuthenticatedUser;
-import com.example.cinema.api.service.RoomService;
+import com.example.cinema.api.usecase.room.CreateRoomUseCase;
+import com.example.cinema.api.usecase.room.DeleteRoomUseCase;
+import com.example.cinema.api.usecase.room.GetRoomByIdUseCase;
+import com.example.cinema.api.usecase.room.ListRoomsUseCase;
+import com.example.cinema.api.usecase.room.UpdateRoomUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -32,22 +36,34 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @RequestMapping("/api/rooms")
 public class RoomController {
 
-    private final RoomService roomService;
+    private final CreateRoomUseCase createRoomUseCase;
+    private final GetRoomByIdUseCase getRoomByIdUseCase;
+    private final ListRoomsUseCase listRoomsUseCase;
+    private final UpdateRoomUseCase updateRoomUseCase;
+    private final DeleteRoomUseCase deleteRoomUseCase;
     private final CacheControl shortCachePrivate;
     private final CacheControl noCachePrivate;
 
     public RoomController(
-            RoomService roomService,
+            CreateRoomUseCase createRoomUseCase,
+            GetRoomByIdUseCase getRoomByIdUseCase,
+            ListRoomsUseCase listRoomsUseCase,
+            UpdateRoomUseCase updateRoomUseCase,
+            DeleteRoomUseCase deleteRoomUseCase,
             @Qualifier("shortCachePrivate") CacheControl shortCachePrivate,
             @Qualifier("noCachePrivate") CacheControl noCachePrivate) {
-        this.roomService = roomService;
+        this.createRoomUseCase = createRoomUseCase;
+        this.getRoomByIdUseCase = getRoomByIdUseCase;
+        this.listRoomsUseCase = listRoomsUseCase;
+        this.updateRoomUseCase = updateRoomUseCase;
+        this.deleteRoomUseCase = deleteRoomUseCase;
         this.shortCachePrivate = shortCachePrivate;
         this.noCachePrivate = noCachePrivate;
     }
 
-    @Operation(summary = "Criar novo quarto", description = "Cria uma nova sala")
-    @ApiResponse(responseCode = "201", description = "Sala criado com sucesso")
-    @ApiResponse(responseCode = "400", description = "Erro de validaÃ§Ã£o")
+    @Operation(summary = "Criar nova sala", description = "Cria uma nova sala")
+    @ApiResponse(responseCode = "201", description = "Sala criada com sucesso")
+    @ApiResponse(responseCode = "400", description = "Erro de validação")
     @ApiResponse(responseCode = "500", description = "Erro interno do servidor")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CINEMA_ADMIN')")
     @SecurityRequirement(name = "Bearer Authentication")
@@ -55,7 +71,7 @@ public class RoomController {
     public ResponseEntity<RoomResponseDTO> createRoom(
             @RequestBody @Valid RoomRequestDTO dto,
             @AuthenticationPrincipal AuthenticatedUser user) {
-        RoomResponseDTO createdRoom = roomService.createRoom(dto, user);
+        RoomResponseDTO createdRoom = createRoomUseCase.execute(dto, user);
 
         URI uri =
                 ServletUriComponentsBuilder.fromCurrentRequest()
@@ -66,9 +82,9 @@ public class RoomController {
         return ResponseEntity.created(uri).body(createdRoom);
     }
 
-    @Operation(summary = "Buscar quarto por ID", description = "Busca uma sala pelo ID")
+    @Operation(summary = "Buscar sala por ID", description = "Busca uma sala pelo ID")
     @ApiResponse(responseCode = "200", description = "Sala encontrada")
-    @ApiResponse(responseCode = "404", description = "Sala nÃ£o encontrada")
+    @ApiResponse(responseCode = "404", description = "Sala não encontrada")
     @ApiResponse(responseCode = "500", description = "Erro interno do servidor")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CINEMA_ADMIN')")
     @SecurityRequirement(name = "Bearer Authentication")
@@ -76,14 +92,14 @@ public class RoomController {
     public ResponseEntity<RoomResponseDTO> getRoomById(@PathVariable Long id) {
         return ResponseEntity.ok()
                 .cacheControl(shortCachePrivate)
-                .body(roomService.getRoomById(id));
+                .body(getRoomByIdUseCase.execute(id));
     }
 
     @Operation(
-            summary = "Busca paginada de todos as salas",
-            description = "Busca todos as salas com paginaÃ§Ã£o")
+            summary = "Busca paginada de todas as salas",
+            description = "Busca todas as salas com paginação")
     @ApiResponse(responseCode = "200", description = "Lista de salas encontrada")
-    @ApiResponse(responseCode = "404", description = "Nenhuma sala encontrado")
+    @ApiResponse(responseCode = "404", description = "Nenhuma sala encontrada")
     @ApiResponse(responseCode = "500", description = "Erro interno do servidor")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CINEMA_ADMIN')")
     @SecurityRequirement(name = "Bearer Authentication")
@@ -92,15 +108,15 @@ public class RoomController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @AuthenticationPrincipal AuthenticatedUser user) {
-        Page<RoomResponseDTO> rooms = roomService.getAllRooms(page, size, user);
+        Page<RoomResponseDTO> rooms = listRoomsUseCase.execute(page, size, user);
 
         return ResponseEntity.ok().cacheControl(noCachePrivate).body(rooms);
     }
 
     @Operation(summary = "Atualizar sala", description = "Atualiza uma sala existente")
     @ApiResponse(responseCode = "200", description = "Sala atualizada com sucesso")
-    @ApiResponse(responseCode = "404", description = "Sala nÃ£o encontrada")
-    @ApiResponse(responseCode = "400", description = "Erro de validaÃ§Ã£o")
+    @ApiResponse(responseCode = "404", description = "Sala não encontrada")
+    @ApiResponse(responseCode = "400", description = "Erro de validação")
     @ApiResponse(responseCode = "500", description = "Erro interno do servidor")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CINEMA_ADMIN')")
     @SecurityRequirement(name = "Bearer Authentication")
@@ -109,20 +125,20 @@ public class RoomController {
             @PathVariable Long id,
             @RequestBody RoomRequestDTO roomRequestDTO,
             @AuthenticationPrincipal AuthenticatedUser user) {
-        RoomResponseDTO updatedRoom = roomService.updateRoom(id, roomRequestDTO, user);
+        RoomResponseDTO updatedRoom = updateRoomUseCase.execute(id, roomRequestDTO, user);
         return ResponseEntity.ok(updatedRoom);
     }
 
     @Operation(summary = "Deletar sala", description = "Inativa (soft delete) uma sala existente")
     @ApiResponse(responseCode = "204", description = "Sala inativada com sucesso")
-    @ApiResponse(responseCode = "404", description = "Sala nÃ£o encontrada")
+    @ApiResponse(responseCode = "404", description = "Sala não encontrada")
     @ApiResponse(responseCode = "500", description = "Erro interno do servidor")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CINEMA_ADMIN')")
     @SecurityRequirement(name = "Bearer Authentication")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteRoom(
             @PathVariable Long id, @AuthenticationPrincipal AuthenticatedUser user) {
-        roomService.delete(id, user);
+        deleteRoomUseCase.execute(id, user);
         return ResponseEntity.noContent().build();
     }
 }

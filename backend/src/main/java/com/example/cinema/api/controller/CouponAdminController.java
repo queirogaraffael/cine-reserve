@@ -3,7 +3,8 @@ package com.example.cinema.api.controller;
 import com.example.cinema.api.dto.coupon.CouponCreateDTO;
 import com.example.cinema.api.dto.coupon.CouponResponseDTO;
 import com.example.cinema.api.security.AuthenticatedUser;
-import com.example.cinema.api.service.CouponService;
+import com.example.cinema.api.usecase.coupon.CreateCouponUseCase;
+import com.example.cinema.api.usecase.coupon.ToggleCouponStatusUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -27,15 +28,19 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @RequestMapping("/api/admin/coupons")
 public class CouponAdminController {
 
-    private final CouponService couponService;
+    private final CreateCouponUseCase createCouponUseCase;
+    private final ToggleCouponStatusUseCase toggleCouponStatusUseCase;
 
-    public CouponAdminController(CouponService couponService) {
-        this.couponService = couponService;
+    public CouponAdminController(
+            CreateCouponUseCase createCouponUseCase,
+            ToggleCouponStatusUseCase toggleCouponStatusUseCase) {
+        this.createCouponUseCase = createCouponUseCase;
+        this.toggleCouponStatusUseCase = toggleCouponStatusUseCase;
     }
 
     @Operation(summary = "Criar um novo cupom")
     @ApiResponse(responseCode = "201", description = "Cupom criado com sucesso")
-    @ApiResponse(responseCode = "400", description = "Dados invÃ¡lidos")
+    @ApiResponse(responseCode = "400", description = "Dados inválidos")
     @ApiResponse(responseCode = "403", description = "Acesso negado")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CINEMA_ADMIN')")
     @SecurityRequirement(name = "Bearer Authentication")
@@ -43,8 +48,7 @@ public class CouponAdminController {
     public ResponseEntity<CouponResponseDTO> createCoupon(
             @RequestBody @Valid CouponCreateDTO data,
             @AuthenticationPrincipal AuthenticatedUser adminUser) {
-
-        CouponResponseDTO created = couponService.createCoupon(data, adminUser);
+        CouponResponseDTO created = createCouponUseCase.execute(data, adminUser);
 
         URI uri =
                 ServletUriComponentsBuilder.fromCurrentRequest()
@@ -58,7 +62,7 @@ public class CouponAdminController {
     @Operation(summary = "Ativar ou desativar um cupom")
     @ApiResponse(responseCode = "204", description = "Status do cupom alterado com sucesso")
     @ApiResponse(responseCode = "403", description = "Acesso negado")
-    @ApiResponse(responseCode = "404", description = "Cupom nÃ£o encontrado")
+    @ApiResponse(responseCode = "404", description = "Cupom não encontrado")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CINEMA_ADMIN')")
     @SecurityRequirement(name = "Bearer Authentication")
     @PatchMapping("/{id}/status")
@@ -66,8 +70,7 @@ public class CouponAdminController {
             @PathVariable Long id,
             @RequestParam boolean active,
             @AuthenticationPrincipal AuthenticatedUser adminUser) {
-
-        couponService.toggleCouponStatus(id, active, adminUser);
+        toggleCouponStatusUseCase.execute(id, active, adminUser);
         return ResponseEntity.noContent().build();
     }
 }

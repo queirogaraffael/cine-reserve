@@ -1,116 +1,58 @@
 package com.example.cinema.api.service;
 
-import com.example.cinema.api.domain.cinema.Cinema;
-import com.example.cinema.api.domain.cinema.exception.CinemaNotFoundException;
-import com.example.cinema.api.domain.cinema.exception.UserDoesNotBelongToCinemaException;
-import com.example.cinema.api.domain.cinema.exception.UserIsNotCinemaAdminException;
 import com.example.cinema.api.domain.user.User;
 import com.example.cinema.api.domain.user.UserRole;
-import com.example.cinema.api.domain.user.exception.UserAlreadyExistsException;
 import com.example.cinema.api.domain.user.exception.UserNotFoundException;
-import com.example.cinema.api.dto.user.CinemaAdminResponseDTO;
-import com.example.cinema.api.dto.user.UserCreatedResponseDTO;
-import com.example.cinema.api.dto.user.UserRequestDTO;
-import com.example.cinema.api.repository.CinemaRepository;
 import com.example.cinema.api.repository.UserRepository;
 import com.example.cinema.api.security.AuthenticatedUser;
-import java.time.LocalDate;
+import com.example.cinema.api.security.CinemaOwnershipValidator;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CinemaAdminService {
 
-    private final UserRepository userRepositoryJpa;
-    private final CinemaRepository cinemaRepositoryJpa;
-    private final PasswordEncoder passwordEncoder;
+    private final UserRepository userRepository;
+    private final CinemaOwnershipValidator cinemaOwnershipValidator;
 
     public CinemaAdminService(
-            UserRepository userRepositoryJpa,
-            CinemaRepository cinemaRepositoryJpa,
-            PasswordEncoder passwordEncoder) {
-        this.userRepositoryJpa = userRepositoryJpa;
-        this.cinemaRepositoryJpa = cinemaRepositoryJpa;
-        this.passwordEncoder = passwordEncoder;
+            UserRepository userRepository, CinemaOwnershipValidator cinemaOwnershipValidator) {
+        this.userRepository = userRepository;
+        this.cinemaOwnershipValidator = cinemaOwnershipValidator;
+    }
+
+    @Transactional(readOnly = true)
+    public boolean existsUserByEmail(String email) {
+        return userRepository.existsByEmail(email);
     }
 
     @Transactional
-    public UserCreatedResponseDTO createCinemaAdmin(Long cinemaId, UserRequestDTO request) {
-        Cinema cinema =
-                cinemaRepositoryJpa
-                        .findById(cinemaId)
-                        .orElseThrow(() -> new CinemaNotFoundException("Cinema não encontrado"));
-
-        if (userRepositoryJpa.existsByEmail(request.getEmail())) {
-            throw new UserAlreadyExistsException("E-mail já está em uso.");
-        }
-
-        User admin =
-                new User(
-                        request.getName(),
-                        request.getEmail(),
-                        passwordEncoder.encode(request.getPassword()),
-                        request.getPhone(),
-                        LocalDate.now(),
-                        UserRole.CINEMA_ADMIN);
-        admin.setCinema(cinema);
-        admin.markEmailAsConfirmed();
-
-        userRepositoryJpa.save(admin);
-
-        return new UserCreatedResponseDTO(
-                admin.getId(), admin.getName(), admin.getEmail(), admin.getRole(), null, null);
+    public User saveUser(User user) {
+        return userRepository.save(user);
     }
 
-    public Page<CinemaAdminResponseDTO> listCinemaAdmins(Long cinemaId, Pageable pageable) {
-        if (!cinemaRepositoryJpa.existsById(cinemaId)) {
-            throw new CinemaNotFoundException("Cinema não encontrado");
-        }
-        return userRepositoryJpa
-                .findByCinemaIdAndRole(cinemaId, UserRole.CINEMA_ADMIN, pageable)
-                .map(
-                        user ->
-                                new CinemaAdminResponseDTO(
-                                        user.getId(),
-                                        user.getName(),
-                                        user.getEmail(),
-                                        user.getPhone()));
+    @Transactional(readOnly = true)
+    public Page<User> findAdminsByCinemaId(Long cinemaId, Pageable pageable) {
+        return userRepository.findByCinemaIdAndRole(cinemaId, UserRole.CINEMA_ADMIN, pageable);
     }
 
-    @Transactional
-    public void removeCinemaAdmin(Long cinemaId, UUID userId) {
-        User user =
-                userRepositoryJpa
-                        .findById(userId)
-                        .orElseThrow(() -> new UserNotFoundException("Usuário não encontrado"));
+    @Transactional(readOnly = true)
+    public User findUserByIdOrThrow(UUID userId) {
+        return userRepository
+                .findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("Usuário não encontrado"));
+    }
 
-        if (user.getCinema() == null || !user.getCinema().getId().equals(cinemaId)) {
-            throw new UserDoesNotBelongToCinemaException("O usuário não pertence a este cinema.");
-        }
-
-        if (user.getRole() != UserRole.CINEMA_ADMIN) {
-            throw new UserIsNotCinemaAdminException("O usuário não é um CINEMA_ADMIN.");
-        }
-
-        user.deactivate();
-        user.removeAdminPrivileges();
-        userRepositoryJpa.save(user);
+    @Transactional(readOnly = true)
+    public Optional<User> findUserById(UUID userId) {
+        return userRepository.findById(userId);
     }
 
     public void validateCinemaOwnership(AuthenticatedUser user, Long targetCinemaId) {
-        boolean isCinemaAdmin =
-                user.getAuthorities().stream()
-                        .anyMatch(a -> a.getAuthority().equals("ROLE_CINEMA_ADMIN"));
-
-        if (isCinemaAdmin
-                && (user.getCinemaId() == null || !user.getCinemaId().equals(targetCinemaId))) {
-            throw new AccessDeniedException(
-                    "Você não tem permissão para acessar ou modificar este cinema.");
-        }
+        cinemaOwnershipValidator.validate(user, targetCinemaId);
     }
 }

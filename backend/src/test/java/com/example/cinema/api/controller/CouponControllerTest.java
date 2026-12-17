@@ -11,7 +11,7 @@ import com.example.cinema.api.dto.coupon.CouponResponseDTO;
 import com.example.cinema.api.security.AuthenticatedUser;
 import com.example.cinema.api.security.SecurityConfigurations;
 import com.example.cinema.api.security.TokenProvider;
-import com.example.cinema.api.service.CouponService;
+import com.example.cinema.api.usecase.coupon.ListUserAvailableCouponsUseCase;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
@@ -30,7 +30,7 @@ class CouponControllerTest {
 
     @Autowired private MockMvc mockMvc;
 
-    @MockBean private CouponService couponService;
+    @MockBean private ListUserAvailableCouponsUseCase listUserAvailableCouponsUseCase;
 
     @MockBean private TokenProvider tokenService;
 
@@ -52,7 +52,7 @@ class CouponControllerTest {
                         .status(CouponStatus.AVAILABLE)
                         .build();
 
-        when(couponService.getAvailableCouponsByUserId(userId)).thenReturn(List.of(dto));
+        when(listUserAvailableCouponsUseCase.execute(userId)).thenReturn(List.of(dto));
 
         mockMvc.perform(
                         get("/api/coupons/me")
