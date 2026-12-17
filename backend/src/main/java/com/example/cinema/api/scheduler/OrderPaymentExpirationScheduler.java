@@ -1,4 +1,4 @@
-package com.example.cinema.api.config.scheduler;
+package com.example.cinema.api.scheduler;
 
 import com.example.cinema.api.repository.OrderPaymentRepository;
 import java.time.LocalDateTime;

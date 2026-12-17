@@ -51,6 +51,7 @@ public class ArchitectureTest {
                             "..gateway..",
                             "com.example.cinema.api.security..",
                             "com.example.cinema.api.config..",
+                            "..scheduler..",
                             "..listener..");
 
     @ArchTest
