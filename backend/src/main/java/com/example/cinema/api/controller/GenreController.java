@@ -3,7 +3,12 @@ package com.example.cinema.api.controller;
 import com.example.cinema.api.dto.genre.GenreRequestDTO;
 import com.example.cinema.api.dto.genre.GenreResponseDTO;
 import com.example.cinema.api.dto.genre.GenreUpdateDTO;
-import com.example.cinema.api.service.GenreService;
+import com.example.cinema.api.usecase.genre.CreateGenreUseCase;
+import com.example.cinema.api.usecase.genre.DeleteGenreUseCase;
+import com.example.cinema.api.usecase.genre.GetGenreByIdUseCase;
+import com.example.cinema.api.usecase.genre.ListGenresUseCase;
+import com.example.cinema.api.usecase.genre.SearchGenresByNameUseCase;
+import com.example.cinema.api.usecase.genre.UpdateGenreUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -29,22 +34,37 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @RequestMapping("/api/genres")
 public class GenreController {
 
-    private final GenreService genreService;
+    private final CreateGenreUseCase createGenreUseCase;
+    private final GetGenreByIdUseCase getGenreByIdUseCase;
+    private final ListGenresUseCase listGenresUseCase;
+    private final SearchGenresByNameUseCase searchGenresByNameUseCase;
+    private final UpdateGenreUseCase updateGenreUseCase;
+    private final DeleteGenreUseCase deleteGenreUseCase;
 
-    public GenreController(GenreService genreService) {
-        this.genreService = genreService;
+    public GenreController(
+            CreateGenreUseCase createGenreUseCase,
+            GetGenreByIdUseCase getGenreByIdUseCase,
+            ListGenresUseCase listGenresUseCase,
+            SearchGenresByNameUseCase searchGenresByNameUseCase,
+            UpdateGenreUseCase updateGenreUseCase,
+            DeleteGenreUseCase deleteGenreUseCase) {
+        this.createGenreUseCase = createGenreUseCase;
+        this.getGenreByIdUseCase = getGenreByIdUseCase;
+        this.listGenresUseCase = listGenresUseCase;
+        this.searchGenresByNameUseCase = searchGenresByNameUseCase;
+        this.updateGenreUseCase = updateGenreUseCase;
+        this.deleteGenreUseCase = deleteGenreUseCase;
     }
 
-    @Operation(summary = "Criar novo gÃªnero", description = "Cria um novo gÃªnero")
-    @ApiResponse(responseCode = "201", description = "GÃªnero criado com sucesso")
-    @ApiResponse(responseCode = "400", description = "Erro de validaÃ§Ã£o")
+    @Operation(summary = "Criar novo gênero", description = "Cria um novo gênero")
+    @ApiResponse(responseCode = "201", description = "Gênero criado com sucesso")
+    @ApiResponse(responseCode = "400", description = "Erro de validação")
     @ApiResponse(responseCode = "500", description = "Erro interno do servidor")
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "Bearer Authentication")
     @PostMapping()
     public ResponseEntity<GenreResponseDTO> createGenre(@RequestBody @Valid GenreRequestDTO dto) {
-
-        GenreResponseDTO responseDTO = genreService.create(dto);
+        GenreResponseDTO responseDTO = createGenreUseCase.execute(dto);
 
         URI uri =
                 ServletUriComponentsBuilder.fromCurrentRequest()
@@ -57,69 +77,68 @@ public class GenreController {
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "Bearer Authentication")
     @GetMapping("/{id}")
-    @Operation(summary = "Buscar gÃªnero por ID", description = "Retorna um gÃªnero especÃ­fico")
-    @ApiResponse(responseCode = "200", description = "GÃªnero encontrado")
-    @ApiResponse(responseCode = "404", description = "GÃªnero nÃ£o encontrado")
+    @Operation(summary = "Buscar gênero por ID", description = "Retorna um gênero específico")
+    @ApiResponse(responseCode = "200", description = "Gênero encontrado")
+    @ApiResponse(responseCode = "404", description = "Gênero não encontrado")
     @ApiResponse(responseCode = "500", description = "Erro interno do servidor")
     public ResponseEntity<GenreResponseDTO> findById(@PathVariable Long id) {
-        return ResponseEntity.ok().body(genreService.findById(id));
+        return ResponseEntity.ok().body(getGenreByIdUseCase.execute(id));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "Bearer Authentication")
     @Operation(
-            summary = "Buscar todos os gÃªneros paginados",
-            description = "Retorna uma lista paginada de gÃªneros")
-    @ApiResponse(responseCode = "200", description = "Lista de gÃªneros encontrada")
+            summary = "Buscar todos os gêneros paginados",
+            description = "Retorna uma lista paginada de gêneros")
+    @ApiResponse(responseCode = "200", description = "Lista de gêneros encontrada")
     @ApiResponse(responseCode = "500", description = "Erro interno do servidor")
     @GetMapping()
     public ResponseEntity<Page<GenreResponseDTO>> findAllPageable(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok().body(genreService.findAllPageable(page, size));
+        return ResponseEntity.ok().body(listGenresUseCase.execute(page, size));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "Bearer Authentication")
     @Operation(
-            summary = "Buscar gÃªneros por nome paginados",
-            description = "Retorna uma lista paginada de gÃªneros filtrados pelo nome")
-    @ApiResponse(responseCode = "200", description = "Lista de gÃªneros encontrada")
+            summary = "Buscar gêneros por nome paginados",
+            description = "Retorna uma lista paginada de gêneros filtrados pelo nome")
+    @ApiResponse(responseCode = "200", description = "Lista de gêneros encontrada")
     @ApiResponse(responseCode = "500", description = "Erro interno do servidor")
     @GetMapping("/search")
     public ResponseEntity<Page<GenreResponseDTO>> findByNameContainingIgnoreCase(
             @RequestParam String name,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok()
-                .body(genreService.findByNameContainingIgnoreCase(name, page, size));
+        return ResponseEntity.ok().body(searchGenresByNameUseCase.execute(name, page, size));
     }
 
-    @Operation(summary = "Atualizar gÃªnero", description = "Atualiza um gÃªnero existente")
-    @ApiResponse(responseCode = "200", description = "GÃªnero atualizado com sucesso")
-    @ApiResponse(responseCode = "404", description = "GÃªnero nÃ£o encontrado")
-    @ApiResponse(responseCode = "400", description = "Erro de validaÃ§Ã£o")
-    @ApiResponse(responseCode = "409", description = "GÃªnero jÃ¡ existe com esse nome")
+    @Operation(summary = "Atualizar gênero", description = "Atualiza um gênero existente")
+    @ApiResponse(responseCode = "200", description = "Gênero atualizado com sucesso")
+    @ApiResponse(responseCode = "404", description = "Gênero não encontrado")
+    @ApiResponse(responseCode = "400", description = "Erro de validação")
+    @ApiResponse(responseCode = "409", description = "Gênero já existe com esse nome")
     @ApiResponse(responseCode = "500", description = "Erro interno do servidor")
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "Bearer Authentication")
     @PutMapping("/{id}")
     public ResponseEntity<GenreResponseDTO> update(
             @PathVariable Long id, @RequestBody @Valid GenreUpdateDTO dto) {
-        return ResponseEntity.ok(genreService.update(id, dto));
+        return ResponseEntity.ok(updateGenreUseCase.execute(id, dto));
     }
 
     @Operation(
-            summary = "Deletar gÃªnero",
-            description = "Inativa (soft delete) um gÃªnero existente")
-    @ApiResponse(responseCode = "204", description = "GÃªnero inativado com sucesso")
-    @ApiResponse(responseCode = "404", description = "GÃªnero nÃ£o encontrado")
+            summary = "Deletar gênero",
+            description = "Inativa (soft delete) um gênero existente")
+    @ApiResponse(responseCode = "204", description = "Gênero inativado com sucesso")
+    @ApiResponse(responseCode = "404", description = "Gênero não encontrado")
     @ApiResponse(responseCode = "500", description = "Erro interno do servidor")
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "Bearer Authentication")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        genreService.delete(id);
+        deleteGenreUseCase.execute(id);
         return ResponseEntity.noContent().build();
     }
 }
