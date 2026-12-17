@@ -3,7 +3,9 @@ package com.example.cinema.api.controller;
 import com.example.cinema.api.dto.user.CinemaAdminResponseDTO;
 import com.example.cinema.api.dto.user.UserCreatedResponseDTO;
 import com.example.cinema.api.dto.user.UserRequestDTO;
-import com.example.cinema.api.service.CinemaAdminService;
+import com.example.cinema.api.usecase.cinema.CreateCinemaAdminUseCase;
+import com.example.cinema.api.usecase.cinema.ListCinemaAdminsUseCase;
+import com.example.cinema.api.usecase.cinema.RemoveCinemaAdminUseCase;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -25,29 +27,36 @@ import org.springframework.web.bind.annotation.RestController;
 @PreAuthorize("hasRole('SUPER_ADMIN')")
 public class CinemaAdminController {
 
-    private final CinemaAdminService cinemaAdminService;
+    private final CreateCinemaAdminUseCase createCinemaAdminUseCase;
+    private final ListCinemaAdminsUseCase listCinemaAdminsUseCase;
+    private final RemoveCinemaAdminUseCase removeCinemaAdminUseCase;
 
-    public CinemaAdminController(CinemaAdminService cinemaAdminService) {
-        this.cinemaAdminService = cinemaAdminService;
+    public CinemaAdminController(
+            CreateCinemaAdminUseCase createCinemaAdminUseCase,
+            ListCinemaAdminsUseCase listCinemaAdminsUseCase,
+            RemoveCinemaAdminUseCase removeCinemaAdminUseCase) {
+        this.createCinemaAdminUseCase = createCinemaAdminUseCase;
+        this.listCinemaAdminsUseCase = listCinemaAdminsUseCase;
+        this.removeCinemaAdminUseCase = removeCinemaAdminUseCase;
     }
 
     @PostMapping
     public ResponseEntity<UserCreatedResponseDTO> createCinemaAdmin(
             @PathVariable Long cinemaId, @RequestBody @Valid UserRequestDTO request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(cinemaAdminService.createCinemaAdmin(cinemaId, request));
+                .body(createCinemaAdminUseCase.execute(cinemaId, request));
     }
 
     @GetMapping
     public ResponseEntity<Page<CinemaAdminResponseDTO>> listCinemaAdmins(
             @PathVariable Long cinemaId, @PageableDefault(size = 10) Pageable pageable) {
-        return ResponseEntity.ok(cinemaAdminService.listCinemaAdmins(cinemaId, pageable));
+        return ResponseEntity.ok(listCinemaAdminsUseCase.execute(cinemaId, pageable));
     }
 
     @DeleteMapping("/{userId}")
     public ResponseEntity<Void> removeCinemaAdmin(
             @PathVariable Long cinemaId, @PathVariable UUID userId) {
-        cinemaAdminService.removeCinemaAdmin(cinemaId, userId);
+        removeCinemaAdminUseCase.execute(cinemaId, userId);
         return ResponseEntity.noContent().build();
     }
 }
