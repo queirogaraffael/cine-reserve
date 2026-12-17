@@ -5,13 +5,13 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import com.example.cinema.api.application.dto.coupon.CouponResponseDTO;
-import com.example.cinema.api.application.service.CouponService;
 import com.example.cinema.api.domain.coupon.CouponStatus;
 import com.example.cinema.api.domain.coupon.DiscountType;
-import com.example.cinema.api.infrastructure.security.AuthenticatedUser;
-import com.example.cinema.api.infrastructure.security.SecurityConfigurations;
-import com.example.cinema.api.infrastructure.security.service.TokenService;
+import com.example.cinema.api.dto.coupon.CouponResponseDTO;
+import com.example.cinema.api.security.AuthenticatedUser;
+import com.example.cinema.api.security.SecurityConfigurations;
+import com.example.cinema.api.security.TokenService;
+import com.example.cinema.api.service.CouponService;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;

@@ -7,17 +7,17 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.example.cinema.api.application.dto.user.ConfirmEmailDTO;
-import com.example.cinema.api.application.dto.user.UserAddressUpdateDTO;
-import com.example.cinema.api.application.dto.user.UserProfileUpdateDTO;
-import com.example.cinema.api.application.dto.user.UserRequestDTO;
-import com.example.cinema.api.application.service.UserService;
 import com.example.cinema.api.domain.registration.RegistrationConfirmation;
 import com.example.cinema.api.domain.user.Gender;
 import com.example.cinema.api.domain.user.User;
 import com.example.cinema.api.domain.user.UserRole;
-import com.example.cinema.api.infrastructure.persistence.RegistrationConfirmationRepositoryJpa;
-import com.example.cinema.api.infrastructure.persistence.UserRepositoryJpa;
+import com.example.cinema.api.dto.user.ConfirmEmailDTO;
+import com.example.cinema.api.dto.user.UserAddressUpdateDTO;
+import com.example.cinema.api.dto.user.UserProfileUpdateDTO;
+import com.example.cinema.api.dto.user.UserRequestDTO;
+import com.example.cinema.api.repository.RegistrationConfirmationRepository;
+import com.example.cinema.api.repository.UserRepository;
+import com.example.cinema.api.service.UserService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.mail.internet.MimeMessage;
 import java.time.LocalDate;
@@ -46,9 +46,9 @@ class UserControllerIT {
 
     @Autowired private ObjectMapper objectMapper;
 
-    @Autowired private UserRepositoryJpa userRepositoryJpa;
+    @Autowired private UserRepository userRepositoryJpa;
 
-    @Autowired private RegistrationConfirmationRepositoryJpa confirmacaoRepositoryJpa;
+    @Autowired private RegistrationConfirmationRepository confirmacaoRepositoryJpa;
 
     @Autowired private PasswordEncoder passwordEncoder;
 

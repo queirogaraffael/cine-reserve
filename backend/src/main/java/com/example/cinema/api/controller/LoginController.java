@@ -1,12 +1,12 @@
 package com.example.cinema.api.controller;
 
-import com.example.cinema.api.application.dto.login.RefreshTokenDTO;
-import com.example.cinema.api.application.dto.login.TokenRefreshResponseDTO;
-import com.example.cinema.api.application.dto.login.TokenResponseDTO;
-import com.example.cinema.api.application.dto.login.UserLoginDTO;
-import com.example.cinema.api.application.dto.login.UserSessionDTO;
-import com.example.cinema.api.application.service.AuthService;
-import com.example.cinema.api.infrastructure.security.AuthenticatedUser;
+import com.example.cinema.api.dto.login.RefreshTokenDTO;
+import com.example.cinema.api.dto.login.TokenRefreshResponseDTO;
+import com.example.cinema.api.dto.login.TokenResponseDTO;
+import com.example.cinema.api.dto.login.UserLoginDTO;
+import com.example.cinema.api.dto.login.UserSessionDTO;
+import com.example.cinema.api.security.AuthenticatedUser;
+import com.example.cinema.api.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;

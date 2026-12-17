@@ -5,7 +5,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.example.cinema.api.application.dto.moviesession.MovieSessionRequestDTO;
 import com.example.cinema.api.domain.cinema.Cinema;
 import com.example.cinema.api.domain.genre.Genre;
 import com.example.cinema.api.domain.movie.AudioType;
@@ -15,7 +14,8 @@ import com.example.cinema.api.domain.movie.MovieFormat;
 import com.example.cinema.api.domain.movie.MovieRating;
 import com.example.cinema.api.domain.movie.MovieSession;
 import com.example.cinema.api.domain.room.Room;
-import com.example.cinema.api.infrastructure.persistence.*;
+import com.example.cinema.api.dto.moviesession.MovieSessionRequestDTO;
+import com.example.cinema.api.repository.*;
 import com.example.cinema.api.shared.fixtures.WithMockAuthenticatedUser;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
@@ -42,17 +42,17 @@ class MovieSessionControllerIT {
 
     @Autowired private ObjectMapper objectMapper;
 
-    @Autowired private MovieRepositoryJpa movieRepositoryJpa;
+    @Autowired private MovieRepository movieRepositoryJpa;
 
-    @Autowired private RoomRepositoryJpa roomRepositoryJpa;
+    @Autowired private RoomRepository roomRepositoryJpa;
 
-    @Autowired private CinemaRepositoryJpa cinemaRepositoryJpa;
+    @Autowired private CinemaRepository cinemaRepositoryJpa;
 
-    @Autowired private GenreRepositoryJpa genreRepositoryJpa;
+    @Autowired private GenreRepository genreRepositoryJpa;
 
-    @Autowired private MovieExhibitionRepositoryJpa movieExhibitionRepositoryJpa;
+    @Autowired private MovieExhibitionRepository movieExhibitionRepositoryJpa;
 
-    @Autowired private MovieSessionRepositoryJpa movieSessionRepositoryJpa;
+    @Autowired private MovieSessionRepository movieSessionRepositoryJpa;
 
     private Cinema cinema;
     private Room room;

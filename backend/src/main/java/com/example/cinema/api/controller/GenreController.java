@@ -1,9 +1,9 @@
 package com.example.cinema.api.controller;
 
-import com.example.cinema.api.application.dto.genre.GenreRequestDTO;
-import com.example.cinema.api.application.dto.genre.GenreResponseDTO;
-import com.example.cinema.api.application.dto.genre.GenreUpdateDTO;
-import com.example.cinema.api.application.service.GenreService;
+import com.example.cinema.api.dto.genre.GenreRequestDTO;
+import com.example.cinema.api.dto.genre.GenreResponseDTO;
+import com.example.cinema.api.dto.genre.GenreUpdateDTO;
+import com.example.cinema.api.service.GenreService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;

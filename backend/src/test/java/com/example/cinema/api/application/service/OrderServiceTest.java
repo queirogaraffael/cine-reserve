@@ -1,14 +1,14 @@
-package com.example.cinema.api.application.service;
+package com.example.cinema.api.service;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.example.cinema.api.application.dto.order.OrderSeatSelectionRequestDTO;
 import com.example.cinema.api.domain.movie.MovieSession;
 import com.example.cinema.api.domain.movie.exception.MovieSessionNotAvailableForPurchaseException;
 import com.example.cinema.api.domain.order.Order;
-import com.example.cinema.api.infrastructure.persistence.OrderRepositoryJpa;
+import com.example.cinema.api.dto.order.OrderSeatSelectionRequestDTO;
+import com.example.cinema.api.repository.OrderRepository;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -21,7 +21,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class OrderServiceTest {
 
-    @Mock private OrderRepositoryJpa orderRepository;
+    @Mock private OrderRepository orderRepository;
 
     @InjectMocks private OrderService orderService;
 

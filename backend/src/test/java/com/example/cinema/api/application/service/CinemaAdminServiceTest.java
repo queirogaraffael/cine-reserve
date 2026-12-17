@@ -1,13 +1,13 @@
-package com.example.cinema.api.application.service;
+package com.example.cinema.api.service;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-import com.example.cinema.api.application.dto.user.UserRequestDTO;
 import com.example.cinema.api.domain.cinema.Cinema;
 import com.example.cinema.api.domain.user.User;
-import com.example.cinema.api.infrastructure.persistence.CinemaRepositoryJpa;
-import com.example.cinema.api.infrastructure.persistence.UserRepositoryJpa;
+import com.example.cinema.api.dto.user.UserRequestDTO;
+import com.example.cinema.api.repository.CinemaRepository;
+import com.example.cinema.api.repository.UserRepository;
 import java.util.Optional;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -22,9 +22,9 @@ import org.springframework.test.util.ReflectionTestUtils;
 @ExtendWith(MockitoExtension.class)
 class CinemaAdminServiceTest {
 
-    @Mock private UserRepositoryJpa userRepositoryJpa;
+    @Mock private UserRepository userRepositoryJpa;
 
-    @Mock private CinemaRepositoryJpa cinemaRepositoryJpa;
+    @Mock private CinemaRepository cinemaRepositoryJpa;
 
     @Mock private PasswordEncoder passwordEncoder;
 

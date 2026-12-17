@@ -1,0 +1,9 @@
+package com.example.cinema.api.dto.payment.response;
+
+import com.example.cinema.api.domain.payment.PaymentStatus;
+
+public interface PaymentResponseDTO {
+    Long getPaymentId();
+
+    PaymentStatus getPaymentStatus();
+}

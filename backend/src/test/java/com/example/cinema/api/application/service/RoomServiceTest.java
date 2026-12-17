@@ -1,12 +1,12 @@
-package com.example.cinema.api.application.service;
+package com.example.cinema.api.service;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
-import com.example.cinema.api.application.dto.room.RoomRequestDTO;
-import com.example.cinema.api.application.dto.room.RoomResponseDTO;
-import com.example.cinema.api.infrastructure.persistence.CinemaRepositoryJpa;
-import com.example.cinema.api.infrastructure.security.AuthenticatedUser;
+import com.example.cinema.api.dto.room.RoomRequestDTO;
+import com.example.cinema.api.dto.room.RoomResponseDTO;
+import com.example.cinema.api.repository.CinemaRepository;
+import com.example.cinema.api.security.AuthenticatedUser;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Assertions;
@@ -28,10 +28,9 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 @ExtendWith(MockitoExtension.class)
 class RoomServiceTest {
 
-    @Mock private CinemaRepositoryJpa cinemaRepositoryJpa;
+    @Mock private CinemaRepository cinemaRepositoryJpa;
 
-    @Mock
-    private com.example.cinema.api.infrastructure.persistence.RoomRepositoryJpa roomRepositoryJpa;
+    @Mock private com.example.cinema.api.repository.RoomRepository roomRepositoryJpa;
 
     @Mock private CinemaAdminService cinemaAdminService;
 
@@ -74,7 +73,7 @@ class RoomServiceTest {
         when(roomRepositoryJpa.findAllPaginado(org.mockito.ArgumentMatchers.any(Pageable.class)))
                 .thenReturn(expectedPage);
 
-        Page<com.example.cinema.api.application.dto.room.RoomResponseDTO> result =
+        Page<com.example.cinema.api.dto.room.RoomResponseDTO> result =
                 roomService.getAllRooms(0, 10, superAdmin);
 
         Assertions.assertEquals(2, result.getTotalElements());

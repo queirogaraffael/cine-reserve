@@ -1,4 +1,4 @@
-package com.example.cinema.api.infrastructure.persistence;
+package com.example.cinema.api.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;

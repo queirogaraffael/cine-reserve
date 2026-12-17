@@ -1,7 +1,7 @@
 package com.example.cinema.api.controller;
 
-import com.example.cinema.api.application.service.WebhookService;
-import com.example.cinema.api.infrastructure.mercadopago.MercadoPagoWebhookValidator;
+import com.example.cinema.api.gateway.WebhookGateway;
+import com.example.cinema.api.gateway.mercadopago.MercadoPagoWebhookValidator;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
@@ -19,11 +19,11 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 public class PaymentWebhookController {
 
-    private final WebhookService webhookService;
+    private final WebhookGateway webhookService;
     private final MercadoPagoWebhookValidator hmacValidator;
 
     public PaymentWebhookController(
-            WebhookService webhookService, MercadoPagoWebhookValidator hmacValidator) {
+            WebhookGateway webhookService, MercadoPagoWebhookValidator hmacValidator) {
         this.webhookService = webhookService;
         this.hmacValidator = hmacValidator;
     }

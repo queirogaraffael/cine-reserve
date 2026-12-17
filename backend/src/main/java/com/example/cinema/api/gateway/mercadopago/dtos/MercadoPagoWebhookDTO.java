@@ -1,0 +1,24 @@
+package com.example.cinema.api.gateway.mercadopago.dtos;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Data;
+
+@Data
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class MercadoPagoWebhookDTO {
+
+    private String type;
+    private String action;
+    private PaymentData data;
+    private int version;
+
+    @JsonProperty("live_mode")
+    private boolean liveMode;
+
+    @Data
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public static class PaymentData {
+        private Long id;
+    }
+}

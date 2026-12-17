@@ -1,15 +1,15 @@
-package com.example.cinema.api.application.service;
+package com.example.cinema.api.service;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-import com.example.cinema.api.application.dto.moviesession.MovieSessionRequestDTO;
 import com.example.cinema.api.domain.cinema.Cinema;
 import com.example.cinema.api.domain.movie.MovieExhibition;
-import com.example.cinema.api.infrastructure.persistence.MovieExhibitionRepositoryJpa;
-import com.example.cinema.api.infrastructure.persistence.MovieSessionRepositoryJpa;
-import com.example.cinema.api.infrastructure.security.AuthenticatedUser;
+import com.example.cinema.api.dto.moviesession.MovieSessionRequestDTO;
+import com.example.cinema.api.repository.MovieExhibitionRepository;
+import com.example.cinema.api.repository.MovieSessionRepository;
+import com.example.cinema.api.security.AuthenticatedUser;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -30,9 +30,9 @@ import org.springframework.test.util.ReflectionTestUtils;
 @ExtendWith(MockitoExtension.class)
 class MovieSessionServiceTest {
 
-    @Mock private MovieExhibitionRepositoryJpa movieExhibitionRepositoryJpa;
+    @Mock private MovieExhibitionRepository movieExhibitionRepositoryJpa;
 
-    @Mock private MovieSessionRepositoryJpa movieSessionRepositoryJpa;
+    @Mock private MovieSessionRepository movieSessionRepositoryJpa;
 
     @Mock private CinemaAdminService cinemaAdminService;
 

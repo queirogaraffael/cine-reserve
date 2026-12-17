@@ -1,8 +1,8 @@
 package com.example.cinema.api.controller;
 
-import com.example.cinema.api.application.dto.coupon.CouponResponseDTO;
-import com.example.cinema.api.application.service.CouponService;
-import com.example.cinema.api.infrastructure.security.AuthenticatedUser;
+import com.example.cinema.api.dto.coupon.CouponResponseDTO;
+import com.example.cinema.api.security.AuthenticatedUser;
+import com.example.cinema.api.service.CouponService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;

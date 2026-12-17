@@ -1,11 +1,11 @@
 package com.example.cinema.api.controller;
 
-import com.example.cinema.api.application.dto.moviesession.ExhibitionSessionsResponseDTO;
-import com.example.cinema.api.application.dto.moviesession.MovieSessionRequestDTO;
-import com.example.cinema.api.application.dto.moviesession.MovieSessionResponseDTO;
-import com.example.cinema.api.application.dto.seat.SeatDTO;
-import com.example.cinema.api.application.service.MovieSessionService;
-import com.example.cinema.api.infrastructure.security.AuthenticatedUser;
+import com.example.cinema.api.dto.moviesession.ExhibitionSessionsResponseDTO;
+import com.example.cinema.api.dto.moviesession.MovieSessionRequestDTO;
+import com.example.cinema.api.dto.moviesession.MovieSessionResponseDTO;
+import com.example.cinema.api.dto.seat.SeatDTO;
+import com.example.cinema.api.security.AuthenticatedUser;
+import com.example.cinema.api.service.MovieSessionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -109,8 +109,8 @@ public class MovieSessionController {
     @ApiResponse(responseCode = "200", description = "Lista de ingressos retornada com sucesso")
     @ApiResponse(responseCode = "404", description = "SessÃ£o nÃ£o encontrada")
     @GetMapping("/api/sessions/{sessionId}/ticket-types")
-    public ResponseEntity<List<com.example.cinema.api.application.dto.ticket.TicketTypeDTO>>
-            getTicketTypes(@PathVariable Long sessionId) {
+    public ResponseEntity<List<com.example.cinema.api.dto.ticket.TicketTypeDTO>> getTicketTypes(
+            @PathVariable Long sessionId) {
         return ResponseEntity.ok(movieSessionService.getTicketTypesWithPromotions(sessionId));
     }
 }

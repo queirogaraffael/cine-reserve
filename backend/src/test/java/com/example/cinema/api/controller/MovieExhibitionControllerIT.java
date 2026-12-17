@@ -8,7 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.cinema.api.domain.cinema.Cinema;
 import com.example.cinema.api.domain.genre.Genre;
 import com.example.cinema.api.domain.movie.*;
-import com.example.cinema.api.infrastructure.persistence.*;
+import com.example.cinema.api.repository.*;
 import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -27,13 +27,13 @@ class MovieExhibitionControllerIT {
 
     @Autowired private MockMvc mockMvc;
 
-    @Autowired private CinemaRepositoryJpa cinemaRepositoryJpa;
+    @Autowired private CinemaRepository cinemaRepositoryJpa;
 
-    @Autowired private MovieRepositoryJpa movieRepositoryJpa;
+    @Autowired private MovieRepository movieRepositoryJpa;
 
-    @Autowired private GenreRepositoryJpa genreRepositoryJpa;
+    @Autowired private GenreRepository genreRepositoryJpa;
 
-    @Autowired private MovieExhibitionRepositoryJpa movieExhibitionRepositoryJpa;
+    @Autowired private MovieExhibitionRepository movieExhibitionRepositoryJpa;
 
     @BeforeEach
     void setup() {

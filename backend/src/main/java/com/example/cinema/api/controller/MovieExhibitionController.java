@@ -1,10 +1,10 @@
 package com.example.cinema.api.controller;
 
-import com.example.cinema.api.application.dto.movie.MovieExhibitionCardDTO;
-import com.example.cinema.api.application.dto.movie.MovieExhibitionRequestDTO;
-import com.example.cinema.api.application.dto.movie.MovieListingFilterDTO;
-import com.example.cinema.api.application.service.MovieExhibitionService;
-import com.example.cinema.api.infrastructure.security.AuthenticatedUser;
+import com.example.cinema.api.dto.movie.MovieExhibitionCardDTO;
+import com.example.cinema.api.dto.movie.MovieExhibitionRequestDTO;
+import com.example.cinema.api.dto.movie.MovieListingFilterDTO;
+import com.example.cinema.api.security.AuthenticatedUser;
+import com.example.cinema.api.service.MovieExhibitionService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;

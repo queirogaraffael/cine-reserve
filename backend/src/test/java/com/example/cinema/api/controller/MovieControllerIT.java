@@ -6,13 +6,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.example.cinema.api.application.dto.movie.MovieRequestDTO;
-import com.example.cinema.api.application.dto.movie.MovieUpdateDTO;
 import com.example.cinema.api.domain.genre.Genre;
 import com.example.cinema.api.domain.movie.Movie;
 import com.example.cinema.api.domain.movie.MovieRating;
-import com.example.cinema.api.infrastructure.persistence.GenreRepositoryJpa;
-import com.example.cinema.api.infrastructure.persistence.MovieRepositoryJpa;
+import com.example.cinema.api.dto.movie.MovieRequestDTO;
+import com.example.cinema.api.dto.movie.MovieUpdateDTO;
+import com.example.cinema.api.repository.GenreRepository;
+import com.example.cinema.api.repository.MovieRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,9 +34,9 @@ class MovieControllerIT {
 
     @Autowired private MockMvc mockMvc;
 
-    @Autowired private MovieRepositoryJpa movieRepositoryJpa;
+    @Autowired private MovieRepository movieRepositoryJpa;
 
-    @Autowired private GenreRepositoryJpa genreRepository;
+    @Autowired private GenreRepository genreRepository;
 
     @Autowired private ObjectMapper objectMapper;
 

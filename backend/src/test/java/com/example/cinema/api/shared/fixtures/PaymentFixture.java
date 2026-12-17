@@ -1,10 +1,10 @@
 package com.example.cinema.api.shared.fixtures;
 
-import com.example.cinema.api.application.dto.payment.OrderPaymentContext;
-import com.example.cinema.api.application.dto.payment.PaymentAddressDTO;
-import com.example.cinema.api.application.dto.payment.PaymentUserContext;
-import com.example.cinema.api.application.dto.payment.requests.CardPaymentRequestDTO;
-import com.example.cinema.api.application.dto.payment.requests.PixPaymentRequestDTO;
+import com.example.cinema.api.dto.payment.OrderPaymentContext;
+import com.example.cinema.api.dto.payment.PaymentAddressDTO;
+import com.example.cinema.api.dto.payment.PaymentUserContext;
+import com.example.cinema.api.dto.payment.requests.CardPaymentRequestDTO;
+import com.example.cinema.api.dto.payment.requests.PixPaymentRequestDTO;
 import java.math.BigDecimal;
 
 public class PaymentFixture {

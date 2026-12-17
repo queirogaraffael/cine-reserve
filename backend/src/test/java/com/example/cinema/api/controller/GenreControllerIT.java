@@ -4,10 +4,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.example.cinema.api.application.dto.genre.GenreRequestDTO;
-import com.example.cinema.api.application.dto.genre.GenreUpdateDTO;
 import com.example.cinema.api.domain.genre.Genre;
-import com.example.cinema.api.infrastructure.persistence.GenreRepositoryJpa;
+import com.example.cinema.api.dto.genre.GenreRequestDTO;
+import com.example.cinema.api.dto.genre.GenreUpdateDTO;
+import com.example.cinema.api.repository.GenreRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -30,7 +30,7 @@ class GenreControllerIT {
 
     @Autowired private ObjectMapper objectMapper;
 
-    @Autowired private GenreRepositoryJpa genreRepository;
+    @Autowired private GenreRepository genreRepository;
 
     @BeforeEach
     void setup() throws Exception {
