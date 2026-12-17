@@ -13,7 +13,8 @@ import com.example.cinema.api.dto.coupon.CouponResponseDTO;
 import com.example.cinema.api.security.AuthenticatedUser;
 import com.example.cinema.api.security.SecurityConfigurations;
 import com.example.cinema.api.security.TokenProvider;
-import com.example.cinema.api.service.CouponService;
+import com.example.cinema.api.usecase.coupon.CreateCouponUseCase;
+import com.example.cinema.api.usecase.coupon.ToggleCouponStatusUseCase;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.util.List;
@@ -35,7 +36,9 @@ class CouponAdminControllerTest {
 
     @Autowired private ObjectMapper objectMapper;
 
-    @MockBean private CouponService couponService;
+    @MockBean private CreateCouponUseCase createCouponUseCase;
+
+    @MockBean private ToggleCouponStatusUseCase toggleCouponStatusUseCase;
 
     @MockBean private TokenProvider tokenService;
 
@@ -64,7 +67,7 @@ class CouponAdminControllerTest {
                         .discountType(DiscountType.FIXED_VALUE)
                         .build();
 
-        when(couponService.createCoupon(any(), eq(superAdmin))).thenReturn(resDto);
+        when(createCouponUseCase.execute(any(), eq(superAdmin))).thenReturn(resDto);
 
         mockMvc.perform(
                         post("/api/admin/coupons")
