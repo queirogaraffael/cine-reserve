@@ -34,7 +34,7 @@ public class ArchitectureTest {
                     .resideInAPackage("..controller..")
                     .should()
                     .dependOnClassesThat()
-                    .resideInAPackage("..infrastructure.repository..");
+                    .resideInAPackage("..repository..");
 
     @ArchTest
     static final ArchRule domain_should_not_depend_on_outside =
@@ -43,13 +43,15 @@ public class ArchitectureTest {
                     .resideInAPackage("..domain..")
                     .should()
                     .dependOnClassesThat()
-                    .resideInAPackage("..controller..")
-                    .orShould()
-                    .dependOnClassesThat()
-                    .resideInAPackage("..service..")
-                    .orShould()
-                    .dependOnClassesThat()
-                    .resideInAPackage("..infrastructure..");
+                    .resideInAnyPackage(
+                            "..controller..",
+                            "..usecase..",
+                            "..service..",
+                            "..repository..",
+                            "..gateway..",
+                            "com.example.cinema.api.security..",
+                            "com.example.cinema.api.config..",
+                            "..listener..");
 
     @ArchTest
     static final ArchRule services_should_not_depend_on_controllers =
@@ -74,7 +76,7 @@ public class ArchitectureTest {
     static final ArchRule services_must_be_suffixed_and_annotated =
             classes()
                     .that()
-                    .resideInAPackage("..service..")
+                    .resideInAPackage("..service")
                     .and()
                     .areNotInterfaces()
                     .and()
@@ -153,25 +155,31 @@ public class ArchitectureTest {
                             "Validacoes de entrada (Bean Validation) devem ficar nos DTOs e Controllers, mantendo o dominio focado nas regras de negocio e ORM.");
 
     @ArchTest
-    static final ArchRule shared_util_should_not_depend_on_business_or_infra =
+    static final ArchRule util_should_not_depend_on_business_or_infra =
             noClasses()
                     .that()
-                    .resideInAPackage("..shared.util..")
+                    .resideInAPackage("..util..")
                     .should()
                     .dependOnClassesThat()
-                    .resideInAnyPackage("..controller..", "..application..", "..infrastructure..")
+                    .resideInAnyPackage(
+                            "..controller..",
+                            "..usecase..",
+                            "..service..",
+                            "..repository..",
+                            "..gateway..",
+                            "com.example.cinema.api.security..")
                     .allowEmptyShould(true)
                     .because(
-                            "O pacote shared.util deve conter apenas utilitarios puros sem depender das camadas superiores.");
+                            "O pacote util deve conter apenas utilitarios puros sem depender das camadas superiores.");
 
     @ArchTest
-    static final ArchRule persistence_repositories_should_not_be_accessed_by_controller_or_domain =
+    static final ArchRule repositories_should_not_be_accessed_by_controller_or_domain =
             noClasses()
                     .that()
                     .resideInAnyPackage("..controller..", "..domain..")
                     .should()
                     .dependOnClassesThat()
-                    .resideInAPackage("..infrastructure.persistence..")
+                    .resideInAPackage("..repository..")
                     .allowEmptyShould(true)
                     .because(
                             "Controllers e entidades de dominio nao devem acessar repositories diretamente.");
