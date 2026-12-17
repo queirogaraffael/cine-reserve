@@ -12,7 +12,7 @@ import com.example.cinema.api.dto.coupon.CouponCreateDTO;
 import com.example.cinema.api.dto.coupon.CouponResponseDTO;
 import com.example.cinema.api.security.AuthenticatedUser;
 import com.example.cinema.api.security.SecurityConfigurations;
-import com.example.cinema.api.security.TokenService;
+import com.example.cinema.api.security.TokenProvider;
 import com.example.cinema.api.service.CouponService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
@@ -37,7 +37,7 @@ class CouponAdminControllerTest {
 
     @MockBean private CouponService couponService;
 
-    @MockBean private TokenService tokenService;
+    @MockBean private TokenProvider tokenService;
 
     @Test
     void shouldCreateCouponAsSuperAdmin() throws Exception {

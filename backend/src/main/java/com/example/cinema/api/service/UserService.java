@@ -15,8 +15,8 @@ import com.example.cinema.api.dto.user.UserProfileUpdateDTO;
 import com.example.cinema.api.dto.user.UserRequestDTO;
 import com.example.cinema.api.mapper.UserMapper;
 import com.example.cinema.api.repository.UserRepository;
-import com.example.cinema.api.security.TokenService;
-import com.example.cinema.api.security.UserSessionService;
+import com.example.cinema.api.security.TokenProvider;
+import com.example.cinema.api.security.UserSessionStore;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
@@ -35,8 +35,8 @@ public class UserService implements UserDetailsService {
     private final UserMapper userMapper;
     private final ApplicationEventPublisher eventPublisher;
     private final RegistrationConfirmationService registrationConfirmationService;
-    private final TokenService tokenService;
-    private final UserSessionService userSessionService;
+    private final TokenProvider tokenService;
+    private final UserSessionStore userSessionService;
 
     public UserService(
             UserRepository userRepositoryJpa,
@@ -44,8 +44,8 @@ public class UserService implements UserDetailsService {
             UserMapper userMapper,
             ApplicationEventPublisher eventPublisher,
             RegistrationConfirmationService registrationConfirmationService,
-            TokenService tokenService,
-            UserSessionService userSessionService) {
+            TokenProvider tokenService,
+            UserSessionStore userSessionService) {
         this.userRepositoryJpa = userRepositoryJpa;
         this.passwordEncoder = passwordEncoder;
         this.userMapper = userMapper;

@@ -8,10 +8,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
-public class LoginAttemptService {
+public class LoginAttemptTracker {
 
     private final UserRepository userRepositoryJpa;
-    private final UserSessionService userSessionService;
+    private final UserSessionStore userSessionService;
 
     @Value("${login.max-attempts}")
     private int maxAttempts;
@@ -19,8 +19,8 @@ public class LoginAttemptService {
     @Value("${login.lock-duration-minutes}")
     private long lockDurationMinutes;
 
-    public LoginAttemptService(
-            UserRepository userRepositoryJpa, UserSessionService userSessionService) {
+    public LoginAttemptTracker(
+            UserRepository userRepositoryJpa, UserSessionStore userSessionService) {
         this.userRepositoryJpa = userRepositoryJpa;
         this.userSessionService = userSessionService;
     }

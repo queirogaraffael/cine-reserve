@@ -16,20 +16,20 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 @Service
-public class UserSessionService {
+public class UserSessionStore {
 
     @Value("${api.security.refresh.expiration}")
     private Long refreshDays;
 
     private final RedisTemplate<String, String> redisTemplate;
-    private final HmacService hashService;
+    private final HmacSigner hashService;
     private final ObjectMapper objectMapper;
 
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
-    public UserSessionService(
+    public UserSessionStore(
             @Qualifier("userSessionRedisTemplate") RedisTemplate<String, String> redisTemplate,
-            HmacService hashService,
+            HmacSigner hashService,
             ObjectMapper objectMapper) {
         this.redisTemplate = redisTemplate;
         this.hashService = hashService;

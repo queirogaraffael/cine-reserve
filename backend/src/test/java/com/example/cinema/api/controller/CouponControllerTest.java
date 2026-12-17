@@ -10,7 +10,7 @@ import com.example.cinema.api.domain.coupon.DiscountType;
 import com.example.cinema.api.dto.coupon.CouponResponseDTO;
 import com.example.cinema.api.security.AuthenticatedUser;
 import com.example.cinema.api.security.SecurityConfigurations;
-import com.example.cinema.api.security.TokenService;
+import com.example.cinema.api.security.TokenProvider;
 import com.example.cinema.api.service.CouponService;
 import java.math.BigDecimal;
 import java.util.List;
@@ -32,7 +32,7 @@ class CouponControllerTest {
 
     @MockBean private CouponService couponService;
 
-    @MockBean private TokenService tokenService;
+    @MockBean private TokenProvider tokenService;
 
     @Test
     void shouldReturnMyCoupons() throws Exception {

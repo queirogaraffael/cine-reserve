@@ -1,6 +1,6 @@
-package com.example.cinema.api.security.listener;
+package com.example.cinema.api.listener.security;
 
-import com.example.cinema.api.security.LoginAttemptService;
+import com.example.cinema.api.security.LoginAttemptTracker;
 import org.springframework.context.ApplicationListener;
 import org.springframework.security.authentication.event.AuthenticationFailureBadCredentialsEvent;
 import org.springframework.stereotype.Component;
@@ -9,9 +9,9 @@ import org.springframework.stereotype.Component;
 public class AuthenticationFailureListener
         implements ApplicationListener<AuthenticationFailureBadCredentialsEvent> {
 
-    private final LoginAttemptService loginAttemptService;
+    private final LoginAttemptTracker loginAttemptService;
 
-    public AuthenticationFailureListener(LoginAttemptService loginAttemptService) {
+    public AuthenticationFailureListener(LoginAttemptTracker loginAttemptService) {
         this.loginAttemptService = loginAttemptService;
     }
 

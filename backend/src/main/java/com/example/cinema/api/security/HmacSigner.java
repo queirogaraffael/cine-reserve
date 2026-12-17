@@ -5,11 +5,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
-public class HmacService {
+public class HmacSigner {
 
     private final String secret;
 
-    public HmacService(@Value("${security.hash.secret}") String secret) {
+    public HmacSigner(@Value("${security.hash.secret}") String secret) {
         this.secret = secret;
     }
 

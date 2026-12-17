@@ -17,9 +17,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Slf4j
 public class SecurityFilter extends OncePerRequestFilter {
 
-    private final TokenService tokenService;
+    private final TokenProvider tokenService;
 
-    public SecurityFilter(TokenService tokenService) {
+    public SecurityFilter(TokenProvider tokenService) {
         this.tokenService = tokenService;
     }
 

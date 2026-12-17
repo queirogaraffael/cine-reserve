@@ -7,8 +7,8 @@ import com.example.cinema.api.dto.login.TokenRefreshResponseDTO;
 import com.example.cinema.api.dto.login.TokenResponseDTO;
 import com.example.cinema.api.dto.login.UserLoginDTO;
 import com.example.cinema.api.dto.login.UserSessionDTO;
-import com.example.cinema.api.security.TokenService;
-import com.example.cinema.api.security.UserSessionService;
+import com.example.cinema.api.security.TokenProvider;
+import com.example.cinema.api.security.UserSessionStore;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -20,13 +20,13 @@ import org.springframework.stereotype.Service;
 public class AuthService {
 
     private final AuthenticationManager authenticationManager;
-    private final TokenService tokenService;
-    private final UserSessionService userSessionService;
+    private final TokenProvider tokenService;
+    private final UserSessionStore userSessionService;
 
     public AuthService(
             AuthenticationManager authenticationManager,
-            TokenService tokenService,
-            UserSessionService userSessionService) {
+            TokenProvider tokenService,
+            UserSessionStore userSessionService) {
         this.authenticationManager = authenticationManager;
         this.tokenService = tokenService;
         this.userSessionService = userSessionService;

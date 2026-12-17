@@ -22,7 +22,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Service;
 
 @Service
-public class TokenService {
+public class TokenProvider {
 
     @Value("${api.security.token.secret}")
     private String secret;
@@ -35,7 +35,7 @@ public class TokenService {
 
     private final UserRepository userRepositoryJpa;
 
-    public TokenService(UserRepository userRepositoryJpa) {
+    public TokenProvider(UserRepository userRepositoryJpa) {
         this.userRepositoryJpa = userRepositoryJpa;
     }
 
