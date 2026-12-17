@@ -1,0 +1,14 @@
+package com.example.cinema.api.dto.room;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class RoomUpdateDTO {
+
+    private String name;
+    private Long cinemaId;
+}

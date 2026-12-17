@@ -1,8 +1,8 @@
 package com.example.cinema.api.controller;
 
-import com.example.cinema.api.application.dto.user.ConfirmEmailDTO;
-import com.example.cinema.api.application.service.RegistrationConfirmationService;
-import com.example.cinema.api.infrastructure.security.AuthenticatedUser;
+import com.example.cinema.api.dto.user.ConfirmEmailDTO;
+import com.example.cinema.api.security.AuthenticatedUser;
+import com.example.cinema.api.service.RegistrationConfirmationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;

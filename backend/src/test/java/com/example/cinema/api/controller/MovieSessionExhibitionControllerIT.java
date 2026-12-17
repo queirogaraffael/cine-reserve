@@ -4,8 +4,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.example.cinema.api.application.dto.moviesession.MovieSessionRequestDTO;
-import com.example.cinema.api.application.service.MovieSessionService;
 import com.example.cinema.api.domain.cinema.Cinema;
 import com.example.cinema.api.domain.genre.Genre;
 import com.example.cinema.api.domain.movie.AudioType;
@@ -14,13 +12,15 @@ import com.example.cinema.api.domain.movie.MovieExhibition;
 import com.example.cinema.api.domain.movie.MovieFormat;
 import com.example.cinema.api.domain.movie.MovieRating;
 import com.example.cinema.api.domain.room.Room;
-import com.example.cinema.api.infrastructure.persistence.CinemaRepositoryJpa;
-import com.example.cinema.api.infrastructure.persistence.GenreRepositoryJpa;
-import com.example.cinema.api.infrastructure.persistence.MovieExhibitionRepositoryJpa;
-import com.example.cinema.api.infrastructure.persistence.MovieRepositoryJpa;
-import com.example.cinema.api.infrastructure.persistence.MovieSessionRepositoryJpa;
-import com.example.cinema.api.infrastructure.persistence.RoomRepositoryJpa;
-import com.example.cinema.api.infrastructure.security.AuthenticatedUser;
+import com.example.cinema.api.dto.moviesession.MovieSessionRequestDTO;
+import com.example.cinema.api.repository.CinemaRepository;
+import com.example.cinema.api.repository.GenreRepository;
+import com.example.cinema.api.repository.MovieExhibitionRepository;
+import com.example.cinema.api.repository.MovieRepository;
+import com.example.cinema.api.repository.MovieSessionRepository;
+import com.example.cinema.api.repository.RoomRepository;
+import com.example.cinema.api.security.AuthenticatedUser;
+import com.example.cinema.api.service.MovieSessionService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -45,17 +45,17 @@ class MovieSessionExhibitionControllerIT {
 
     @Autowired private MockMvc mockMvc;
 
-    @Autowired private MovieRepositoryJpa movieRepositoryJpa;
+    @Autowired private MovieRepository movieRepositoryJpa;
 
-    @Autowired private RoomRepositoryJpa roomRepositoryJpa;
+    @Autowired private RoomRepository roomRepositoryJpa;
 
-    @Autowired private MovieSessionRepositoryJpa movieSessionRepositoryJpa;
+    @Autowired private MovieSessionRepository movieSessionRepositoryJpa;
 
-    @Autowired private MovieExhibitionRepositoryJpa movieExhibitionRepositoryJpa;
+    @Autowired private MovieExhibitionRepository movieExhibitionRepositoryJpa;
 
-    @Autowired private CinemaRepositoryJpa cinemaRepositoryJpa;
+    @Autowired private CinemaRepository cinemaRepositoryJpa;
 
-    @Autowired private GenreRepositoryJpa genreRepositoryJpa;
+    @Autowired private GenreRepository genreRepositoryJpa;
 
     @Autowired private MovieSessionService movieSessionService;
 

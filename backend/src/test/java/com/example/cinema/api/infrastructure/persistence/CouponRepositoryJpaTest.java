@@ -1,4 +1,4 @@
-package com.example.cinema.api.infrastructure.persistence;
+package com.example.cinema.api.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -14,7 +14,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 @DataJpaTest
 class CouponRepositoryJpaTest {
 
-    @Autowired private CouponRepositoryJpa couponRepository;
+    @Autowired private CouponRepository couponRepository;
 
     @Test
     void shouldSaveAndFindCouponByCode() {
@@ -34,7 +34,7 @@ class CouponRepositoryJpaTest {
         assertThat(found.get().getDescription()).isEqualTo("Black Friday 50%");
     }
 
-    @Autowired private UserRepositoryJpa userRepository;
+    @Autowired private UserRepository userRepository;
 
     @Test
     void shouldFindOnlyActiveCoupons() {

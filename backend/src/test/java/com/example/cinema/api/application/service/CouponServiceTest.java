@@ -1,18 +1,18 @@
-package com.example.cinema.api.application.service;
+package com.example.cinema.api.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-import com.example.cinema.api.application.dto.coupon.CouponCreateDTO;
-import com.example.cinema.api.application.dto.coupon.CouponResponseDTO;
 import com.example.cinema.api.domain.cinema.Cinema;
 import com.example.cinema.api.domain.coupon.Coupon;
 import com.example.cinema.api.domain.coupon.DiscountType;
-import com.example.cinema.api.infrastructure.persistence.CinemaRepositoryJpa;
-import com.example.cinema.api.infrastructure.persistence.CouponRepositoryJpa;
-import com.example.cinema.api.infrastructure.persistence.UserRepositoryJpa;
-import com.example.cinema.api.infrastructure.security.AuthenticatedUser;
+import com.example.cinema.api.dto.coupon.CouponCreateDTO;
+import com.example.cinema.api.dto.coupon.CouponResponseDTO;
+import com.example.cinema.api.repository.CinemaRepository;
+import com.example.cinema.api.repository.CouponRepository;
+import com.example.cinema.api.repository.UserRepository;
+import com.example.cinema.api.security.AuthenticatedUser;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
@@ -29,11 +29,11 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 @ExtendWith(MockitoExtension.class)
 class CouponServiceTest {
 
-    @Mock private CouponRepositoryJpa couponRepository;
+    @Mock private CouponRepository couponRepository;
 
-    @Mock private CinemaRepositoryJpa cinemaRepository;
+    @Mock private CinemaRepository cinemaRepository;
 
-    @Mock private UserRepositoryJpa userRepository;
+    @Mock private UserRepository userRepository;
 
     @InjectMocks private CouponService couponService;
 

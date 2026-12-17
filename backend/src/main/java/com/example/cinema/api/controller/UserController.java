@@ -1,13 +1,13 @@
 package com.example.cinema.api.controller;
 
-import com.example.cinema.api.application.dto.user.ChangePasswordData;
-import com.example.cinema.api.application.dto.user.UserAddressUpdateDTO;
-import com.example.cinema.api.application.dto.user.UserContextDTO;
-import com.example.cinema.api.application.dto.user.UserCreatedResponseDTO;
-import com.example.cinema.api.application.dto.user.UserProfileUpdateDTO;
-import com.example.cinema.api.application.dto.user.UserRequestDTO;
-import com.example.cinema.api.application.service.UserService;
-import com.example.cinema.api.infrastructure.security.AuthenticatedUser;
+import com.example.cinema.api.dto.user.ChangePasswordData;
+import com.example.cinema.api.dto.user.UserAddressUpdateDTO;
+import com.example.cinema.api.dto.user.UserContextDTO;
+import com.example.cinema.api.dto.user.UserCreatedResponseDTO;
+import com.example.cinema.api.dto.user.UserProfileUpdateDTO;
+import com.example.cinema.api.dto.user.UserRequestDTO;
+import com.example.cinema.api.security.AuthenticatedUser;
+import com.example.cinema.api.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;

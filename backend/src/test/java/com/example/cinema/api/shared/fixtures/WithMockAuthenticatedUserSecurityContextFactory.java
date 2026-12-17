@@ -1,6 +1,6 @@
 package com.example.cinema.api.shared.fixtures;
 
-import com.example.cinema.api.infrastructure.security.AuthenticatedUser;
+import com.example.cinema.api.security.AuthenticatedUser;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;

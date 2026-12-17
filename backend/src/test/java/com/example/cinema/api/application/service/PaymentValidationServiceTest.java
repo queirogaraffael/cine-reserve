@@ -1,4 +1,4 @@
-package com.example.cinema.api.application.service;
+package com.example.cinema.api.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;

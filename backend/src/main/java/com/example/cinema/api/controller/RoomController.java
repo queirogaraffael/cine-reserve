@@ -1,9 +1,9 @@
 package com.example.cinema.api.controller;
 
-import com.example.cinema.api.application.dto.room.RoomRequestDTO;
-import com.example.cinema.api.application.dto.room.RoomResponseDTO;
-import com.example.cinema.api.application.service.RoomService;
-import com.example.cinema.api.infrastructure.security.AuthenticatedUser;
+import com.example.cinema.api.dto.room.RoomRequestDTO;
+import com.example.cinema.api.dto.room.RoomResponseDTO;
+import com.example.cinema.api.security.AuthenticatedUser;
+import com.example.cinema.api.service.RoomService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;

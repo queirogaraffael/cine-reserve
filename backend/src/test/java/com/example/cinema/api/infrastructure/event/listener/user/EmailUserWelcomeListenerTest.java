@@ -1,11 +1,11 @@
-package com.example.cinema.api.infrastructure.event.listener.user;
+package com.example.cinema.api.listener.user;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
 
-import com.example.cinema.api.application.dto.email.UserCreatedNotificationData;
-import com.example.cinema.api.application.service.EmailService;
 import com.example.cinema.api.domain.user.event.UserCreatedEvent;
+import com.example.cinema.api.dto.email.UserCreatedNotificationData;
+import com.example.cinema.api.gateway.EmailGateway;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -19,7 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class EmailUserWelcomeListenerTest {
 
-    @Mock private EmailService emailService;
+    @Mock private EmailGateway emailService;
 
     @InjectMocks private EmailUserWelcomeListener listener;
 

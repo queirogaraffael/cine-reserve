@@ -1,9 +1,9 @@
-package com.example.cinema.api.application.service;
+package com.example.cinema.api.service;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import com.example.cinema.api.application.dto.payment.response.PaymentStatusUpdateEventDTO;
 import com.example.cinema.api.domain.payment.PaymentStatus;
+import com.example.cinema.api.dto.payment.response.PaymentStatusUpdateEventDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;

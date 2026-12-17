@@ -1,4 +1,4 @@
-package com.example.cinema.api.infrastructure.messaging;
+package com.example.cinema.api.gateway.messaging;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Tag;

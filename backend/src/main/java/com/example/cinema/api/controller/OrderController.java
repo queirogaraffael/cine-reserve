@@ -1,11 +1,11 @@
 package com.example.cinema.api.controller;
 
-import com.example.cinema.api.application.dto.order.CreateOrderRequestDTO;
-import com.example.cinema.api.application.dto.order.OrderHistoryResponseDTO;
-import com.example.cinema.api.application.dto.order.OrderResponseDTO;
-import com.example.cinema.api.application.dto.order.OrderSeatSelectionRequestDTO;
-import com.example.cinema.api.application.service.OrderService;
-import com.example.cinema.api.infrastructure.security.AuthenticatedUser;
+import com.example.cinema.api.dto.order.CreateOrderRequestDTO;
+import com.example.cinema.api.dto.order.OrderHistoryResponseDTO;
+import com.example.cinema.api.dto.order.OrderResponseDTO;
+import com.example.cinema.api.dto.order.OrderSeatSelectionRequestDTO;
+import com.example.cinema.api.security.AuthenticatedUser;
+import com.example.cinema.api.service.OrderService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;

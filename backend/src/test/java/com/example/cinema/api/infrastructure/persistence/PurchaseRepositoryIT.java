@@ -1,4 +1,4 @@
-package com.example.cinema.api.infrastructure.persistence;
+package com.example.cinema.api.repository;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Tag;

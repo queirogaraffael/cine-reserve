@@ -1,0 +1,23 @@
+package com.example.cinema.api.dto.movie;
+
+import com.example.cinema.api.domain.movie.MovieRating;
+import java.time.LocalDate;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class MovieUpdateDTO {
+
+    private String title;
+    private String description;
+    private LocalDate releaseDate;
+    private int duration;
+    private String imageUrl;
+    private Long genreId;
+    private MovieRating rating;
+    private Boolean inTheaters;
+    private Boolean preRelease;
+}

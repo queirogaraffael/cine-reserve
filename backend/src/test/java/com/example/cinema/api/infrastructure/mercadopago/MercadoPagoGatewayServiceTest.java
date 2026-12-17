@@ -1,4 +1,4 @@
-package com.example.cinema.api.infrastructure.mercadopago;
+package com.example.cinema.api.gateway.mercadopago;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -8,15 +8,14 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.example.cinema.api.application.dto.payment.OrderPaymentContext;
-import com.example.cinema.api.application.dto.payment.PaymentUserContext;
-import com.example.cinema.api.application.dto.payment.requests.CardPaymentRequestDTO;
-import com.example.cinema.api.application.dto.payment.requests.PixPaymentRequestDTO;
-import com.example.cinema.api.application.dto.payment.response.gateway.card.CardGatewayResult;
-import com.example.cinema.api.application.dto.payment.response.gateway.pix.PixGatewayResult;
 import com.example.cinema.api.domain.payment.exception.PaymentValidationException;
-import com.example.cinema.api.infrastructure.exception.ApiPagamentoException;
-import com.example.cinema.api.infrastructure.mercadopago.services.MercadoPagoGatewayService;
+import com.example.cinema.api.dto.payment.OrderPaymentContext;
+import com.example.cinema.api.dto.payment.PaymentUserContext;
+import com.example.cinema.api.dto.payment.requests.CardPaymentRequestDTO;
+import com.example.cinema.api.dto.payment.requests.PixPaymentRequestDTO;
+import com.example.cinema.api.dto.payment.response.gateway.card.CardGatewayResult;
+import com.example.cinema.api.dto.payment.response.gateway.pix.PixGatewayResult;
+import com.example.cinema.api.exception.ApiPagamentoException;
 import com.example.cinema.api.shared.fixtures.PaymentFixture;
 import com.mercadopago.client.payment.PaymentClient;
 import com.mercadopago.exceptions.MPApiException;

@@ -1,11 +1,11 @@
 package com.example.cinema.api.controller;
 
-import com.example.cinema.api.application.dto.payment.requests.PaymentMasterDTO;
-import com.example.cinema.api.application.dto.payment.response.PaymentGetResponseDTO;
-import com.example.cinema.api.application.dto.payment.response.PaymentResponseDTO;
-import com.example.cinema.api.application.service.PaymentService;
-import com.example.cinema.api.application.service.PaymentSseEmitterService;
-import com.example.cinema.api.infrastructure.security.AuthenticatedUser;
+import com.example.cinema.api.dto.payment.requests.PaymentMasterDTO;
+import com.example.cinema.api.dto.payment.response.PaymentGetResponseDTO;
+import com.example.cinema.api.dto.payment.response.PaymentResponseDTO;
+import com.example.cinema.api.security.AuthenticatedUser;
+import com.example.cinema.api.service.PaymentService;
+import com.example.cinema.api.service.PaymentSseEmitterService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;

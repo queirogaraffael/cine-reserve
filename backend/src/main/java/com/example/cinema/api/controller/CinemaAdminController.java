@@ -1,9 +1,9 @@
 package com.example.cinema.api.controller;
 
-import com.example.cinema.api.application.dto.user.CinemaAdminResponseDTO;
-import com.example.cinema.api.application.dto.user.UserCreatedResponseDTO;
-import com.example.cinema.api.application.dto.user.UserRequestDTO;
-import com.example.cinema.api.application.service.CinemaAdminService;
+import com.example.cinema.api.dto.user.CinemaAdminResponseDTO;
+import com.example.cinema.api.dto.user.UserCreatedResponseDTO;
+import com.example.cinema.api.dto.user.UserRequestDTO;
+import com.example.cinema.api.service.CinemaAdminService;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.data.domain.Page;

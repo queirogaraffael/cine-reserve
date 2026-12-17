@@ -6,11 +6,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.example.cinema.api.application.dto.room.RoomRequestDTO;
 import com.example.cinema.api.domain.cinema.Cinema;
 import com.example.cinema.api.domain.room.Room;
-import com.example.cinema.api.infrastructure.persistence.CinemaRepositoryJpa;
-import com.example.cinema.api.infrastructure.persistence.RoomRepositoryJpa;
+import com.example.cinema.api.dto.room.RoomRequestDTO;
+import com.example.cinema.api.repository.CinemaRepository;
+import com.example.cinema.api.repository.RoomRepository;
 import com.example.cinema.api.shared.fixtures.WithMockAuthenticatedUser;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.stream.IntStream;
@@ -34,9 +34,9 @@ class RoomControllerIT {
 
     @Autowired private MockMvc mockMvc;
 
-    @Autowired private RoomRepositoryJpa roomRepositoryJpa;
+    @Autowired private RoomRepository roomRepositoryJpa;
 
-    @Autowired private CinemaRepositoryJpa cinemaRepositoryJpa;
+    @Autowired private CinemaRepository cinemaRepositoryJpa;
 
     @Autowired private ObjectMapper objectMapper;
 

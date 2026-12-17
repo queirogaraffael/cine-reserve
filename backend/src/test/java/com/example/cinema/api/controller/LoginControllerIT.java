@@ -4,10 +4,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.example.cinema.api.application.dto.login.UserLoginDTO;
 import com.example.cinema.api.domain.user.User;
 import com.example.cinema.api.domain.user.UserRole;
-import com.example.cinema.api.infrastructure.persistence.UserRepositoryJpa;
+import com.example.cinema.api.dto.login.UserLoginDTO;
+import com.example.cinema.api.repository.UserRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -32,7 +32,7 @@ class LoginControllerIT {
 
     @Autowired private ObjectMapper objectMapper;
 
-    @Autowired private UserRepositoryJpa userRepositoryJpa;
+    @Autowired private UserRepository userRepositoryJpa;
 
     @Autowired private PasswordEncoder passwordEncoder;
 
