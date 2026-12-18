@@ -35,6 +35,14 @@ services:
       - rabbitmq_data:/var/lib/rabbitmq
     restart: unless-stopped
 
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: cine_reserve_mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    restart: unless-stopped
+
   frontend:
     image: node:20-alpine
     container_name: cine_reserve_frontend
