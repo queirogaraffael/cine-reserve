@@ -93,3 +93,44 @@ jobs:
     needs: changes
     if: needs.changes.outputs.run_frontend == 'true'
     uses: ./.github/workflows/_frontend-ci.yml
+
+  ci-gate:
+    name: CI Gate
+    runs-on: ubuntu-latest
+    if: always()
+    needs:
+      - changes
+      - backend-quality
+      - backend-unit-tests
+      - backend-integration-tests
+      - backend-sonar
+      - frontend-ci
+    steps:
+      - name: Evaluate CI results
+        shell: bash
+        run: |
+          RESULTS=(
+            "changes:${{ needs.changes.result }}"
+            "backend-quality:${{ needs.backend-quality.result }}"
+            "backend-unit-tests:${{ needs.backend-unit-tests.result }}"
+            "backend-integration-tests:${{ needs.backend-integration-tests.result }}"
+            "backend-sonar:${{ needs.backend-sonar.result }}"
+            "frontend-ci:${{ needs.frontend-ci.result }}"
+          )
+
+          FAILED=0
+          for entry in "${RESULTS[@]}"; do
+            JOB="${entry%%:*}"
+            STATUS="${entry##*:}"
+            echo "$JOB -> $STATUS"
+            if [ "$STATUS" != "success" ] && [ "$STATUS" != "skipped" ]; then
+              FAILED=1
+            fi
+          done
+
+          if [ "$FAILED" -ne 0 ]; then
+            echo "CI Gate failed: one or more jobs did not succeed."
+            exit 1
+          fi
+
+          echo "CI Gate passed."
