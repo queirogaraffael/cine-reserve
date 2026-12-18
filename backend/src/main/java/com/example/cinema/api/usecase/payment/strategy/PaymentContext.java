@@ -1,18 +1,17 @@
-package com.example.cinema.api.service.payment.context;
+package com.example.cinema.api.usecase.payment.strategy;
 
 import com.example.cinema.api.domain.payment.PaymentType;
 import com.example.cinema.api.dto.payment.OrderPaymentContext;
 import com.example.cinema.api.dto.payment.PaymentUserContext;
 import com.example.cinema.api.dto.payment.requests.PaymentRequestDTO;
 import com.example.cinema.api.dto.payment.response.gateway.PaymentGatewayResult;
-import com.example.cinema.api.service.payment.strategy.PaymentStrategy;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 
-@Service
+@Component
 public class PaymentContext {
 
     private final Map<PaymentType, PaymentStrategy<?>> strategies;
