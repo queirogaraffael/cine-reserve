@@ -30,6 +30,7 @@ jobs:
           filters: |
             backend:
               - 'backend/**'
+              - '.github/maven-settings.xml'
               - '.github/workflows/_backend-*.yml'
               - '.github/workflows/ci.yml'
             frontend:
