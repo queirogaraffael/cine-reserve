@@ -136,10 +136,24 @@ public class ArchitectureTest {
             classes()
                     .that()
                     .resideInAPackage("..controller..")
+                    .and()
+                    .resideOutsideOfPackage("..controller.doc..")
+                    .and()
+                    .areNotInterfaces()
                     .should()
                     .haveSimpleNameEndingWith("Controller")
                     .andShould()
                     .beAnnotatedWith(RestController.class);
+
+    @ArchTest
+    static final ArchRule controller_docs_must_be_interfaces_suffixed_with_controller_doc =
+            classes()
+                    .that()
+                    .resideInAPackage("..controller.doc..")
+                    .should()
+                    .beInterfaces()
+                    .andShould()
+                    .haveSimpleNameEndingWith("ControllerDoc");
 
     @ArchTest
     static final ArchRule usecases_must_be_suffixed =

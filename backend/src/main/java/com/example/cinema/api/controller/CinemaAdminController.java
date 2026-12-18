@@ -1,5 +1,6 @@
 package com.example.cinema.api.controller;
 
+import com.example.cinema.api.controller.doc.CinemaAdminControllerDoc;
 import com.example.cinema.api.dto.user.CinemaAdminResponseDTO;
 import com.example.cinema.api.dto.user.UserCreatedResponseDTO;
 import com.example.cinema.api.dto.user.UserRequestDTO;
@@ -25,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/cinemas/{cinemaId}/admins")
 @PreAuthorize("hasRole('SUPER_ADMIN')")
-public class CinemaAdminController {
+public class CinemaAdminController implements CinemaAdminControllerDoc {
 
     private final CreateCinemaAdminUseCase createCinemaAdminUseCase;
     private final ListCinemaAdminsUseCase listCinemaAdminsUseCase;
@@ -40,6 +41,7 @@ public class CinemaAdminController {
         this.removeCinemaAdminUseCase = removeCinemaAdminUseCase;
     }
 
+    @Override
     @PostMapping
     public ResponseEntity<UserCreatedResponseDTO> createCinemaAdmin(
             @PathVariable Long cinemaId, @RequestBody @Valid UserRequestDTO request) {
@@ -47,12 +49,14 @@ public class CinemaAdminController {
                 .body(createCinemaAdminUseCase.execute(cinemaId, request));
     }
 
+    @Override
     @GetMapping
     public ResponseEntity<Page<CinemaAdminResponseDTO>> listCinemaAdmins(
             @PathVariable Long cinemaId, @PageableDefault(size = 10) Pageable pageable) {
         return ResponseEntity.ok(listCinemaAdminsUseCase.execute(cinemaId, pageable));
     }
 
+    @Override
     @DeleteMapping("/{userId}")
     public ResponseEntity<Void> removeCinemaAdmin(
             @PathVariable Long cinemaId, @PathVariable UUID userId) {
