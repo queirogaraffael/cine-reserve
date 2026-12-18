@@ -1,20 +1,23 @@
-package com.example.cinema.api.service;
+package com.example.cinema.api.usecase.moviesession;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
 import com.example.cinema.api.domain.cinema.Cinema;
 import com.example.cinema.api.domain.movie.MovieExhibition;
 import com.example.cinema.api.dto.moviesession.MovieSessionRequestDTO;
-import com.example.cinema.api.repository.MovieExhibitionRepository;
-import com.example.cinema.api.repository.MovieSessionRepository;
+import com.example.cinema.api.mapper.SessionMapper;
 import com.example.cinema.api.security.AuthenticatedUser;
+import com.example.cinema.api.security.CinemaOwnershipValidator;
+import com.example.cinema.api.service.MovieExhibitionService;
+import com.example.cinema.api.service.MovieSessionService;
+import com.example.cinema.api.service.RoomService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -28,15 +31,15 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 @Tag("unit")
 @ExtendWith(MockitoExtension.class)
-class MovieSessionServiceTest {
+class CreateMovieSessionUseCaseTest {
 
-    @Mock private MovieExhibitionRepository movieExhibitionRepositoryJpa;
+    @Mock private MovieSessionService movieSessionService;
+    @Mock private MovieExhibitionService movieExhibitionService;
+    @Mock private RoomService roomService;
+    @Mock private CinemaOwnershipValidator cinemaOwnershipValidator;
+    @Mock private SessionMapper sessionMapper;
 
-    @Mock private MovieSessionRepository movieSessionRepositoryJpa;
-
-    @Mock private CinemaAdminService cinemaAdminService;
-
-    @InjectMocks private MovieSessionService movieSessionService;
+    @InjectMocks private CreateMovieSessionUseCase createMovieSessionUseCase;
 
     @Test
     void createSession_asCinemaAdmin_wrongCinema_throwsAccessDenied() {
@@ -59,18 +62,18 @@ class MovieSessionServiceTest {
         MovieExhibition exhibition = new MovieExhibition();
         ReflectionTestUtils.setField(exhibition, "cinema", cinema);
 
-        when(movieSessionRepositoryJpa.existsSessionConflict(any(), any(), any(), any()))
+        when(movieSessionService.existsSessionConflict(any(), any(), any(), any()))
                 .thenReturn(false);
-        when(movieExhibitionRepositoryJpa.findById(1L)).thenReturn(Optional.of(exhibition));
+        when(movieExhibitionService.findByIdOrThrow(1L)).thenReturn(exhibition);
 
-        org.mockito.Mockito.doThrow(
+        doThrow(
                         new AccessDeniedException(
-                                "VocÃª nÃ£o tem permissÃ£o para acessar ou modificar este cinema."))
-                .when(cinemaAdminService)
-                .validateCinemaOwnership(user, 1L);
+                                "Você não tem permissão para acessar ou modificar este cinema."))
+                .when(cinemaOwnershipValidator)
+                .validate(user, 1L);
 
         assertThrows(
                 AccessDeniedException.class,
-                () -> movieSessionService.createSession(request, user));
+                () -> createMovieSessionUseCase.execute(request, user));
     }
 }

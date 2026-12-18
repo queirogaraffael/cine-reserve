@@ -4,8 +4,13 @@ import com.example.cinema.api.dto.moviesession.ExhibitionSessionsResponseDTO;
 import com.example.cinema.api.dto.moviesession.MovieSessionRequestDTO;
 import com.example.cinema.api.dto.moviesession.MovieSessionResponseDTO;
 import com.example.cinema.api.dto.seat.SeatDTO;
+import com.example.cinema.api.dto.ticket.TicketTypeDTO;
 import com.example.cinema.api.security.AuthenticatedUser;
-import com.example.cinema.api.service.MovieSessionService;
+import com.example.cinema.api.usecase.moviesession.CreateMovieSessionUseCase;
+import com.example.cinema.api.usecase.moviesession.GetAvailableSeatsUseCase;
+import com.example.cinema.api.usecase.moviesession.GetExhibitionSessionsUseCase;
+import com.example.cinema.api.usecase.moviesession.GetMovieSessionByIdUseCase;
+import com.example.cinema.api.usecase.moviesession.GetSessionTicketTypesUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -27,20 +32,33 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @Tag(name = "Movie Sessions")
 public class MovieSessionController {
 
-    private final MovieSessionService movieSessionService;
+    private final CreateMovieSessionUseCase createMovieSessionUseCase;
+    private final GetMovieSessionByIdUseCase getMovieSessionByIdUseCase;
+    private final GetAvailableSeatsUseCase getAvailableSeatsUseCase;
+    private final GetExhibitionSessionsUseCase getExhibitionSessionsUseCase;
+    private final GetSessionTicketTypesUseCase getSessionTicketTypesUseCase;
 
-    public MovieSessionController(MovieSessionService movieSessionService) {
-        this.movieSessionService = movieSessionService;
+    public MovieSessionController(
+            CreateMovieSessionUseCase createMovieSessionUseCase,
+            GetMovieSessionByIdUseCase getMovieSessionByIdUseCase,
+            GetAvailableSeatsUseCase getAvailableSeatsUseCase,
+            GetExhibitionSessionsUseCase getExhibitionSessionsUseCase,
+            GetSessionTicketTypesUseCase getSessionTicketTypesUseCase) {
+        this.createMovieSessionUseCase = createMovieSessionUseCase;
+        this.getMovieSessionByIdUseCase = getMovieSessionByIdUseCase;
+        this.getAvailableSeatsUseCase = getAvailableSeatsUseCase;
+        this.getExhibitionSessionsUseCase = getExhibitionSessionsUseCase;
+        this.getSessionTicketTypesUseCase = getSessionTicketTypesUseCase;
     }
 
     @Operation(
-            summary = "Criar nova sessÃ£o de filme",
-            description = "Cria uma nova sessÃ£o de filme")
-    @ApiResponse(responseCode = "201", description = "SessÃ£o criada com sucesso")
-    @ApiResponse(responseCode = "400", description = "Erro de validaÃ§Ã£o")
+            summary = "Criar nova sessão de filme",
+            description = "Cria uma nova sessão de filme")
+    @ApiResponse(responseCode = "201", description = "Sessão criada com sucesso")
+    @ApiResponse(responseCode = "400", description = "Erro de validação")
     @ApiResponse(
             responseCode = "500",
-            description = "Erro interno do servidor | Erro em alguma validaÃ§Ã£o de negÃ³cio")
+            description = "Erro interno do servidor | Erro em alguma validação de negócio")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CINEMA_ADMIN')")
     @SecurityRequirement(name = "Bearer Authentication")
     @PostMapping("/api/sessions")
@@ -48,7 +66,7 @@ public class MovieSessionController {
             @RequestBody @Valid MovieSessionRequestDTO dto,
             @AuthenticationPrincipal AuthenticatedUser user) {
         MovieSessionResponseDTO movieSessionResponseDTO =
-                movieSessionService.createSession(dto, user);
+                createMovieSessionUseCase.execute(dto, user);
 
         URI uri =
                 ServletUriComponentsBuilder.fromCurrentRequest()
@@ -60,57 +78,52 @@ public class MovieSessionController {
     }
 
     @Operation(
-            summary = "Buscar sessÃ£o por ID",
-            description = "Retorna os detalhes de uma sessÃ£o especÃ­fica pelo seu ID")
-    @ApiResponse(responseCode = "200", description = "SessÃ£o encontrada com sucesso")
-    @ApiResponse(responseCode = "404", description = "SessÃ£o nÃ£o encontrada")
+            summary = "Buscar sessão por ID",
+            description = "Retorna os detalhes de uma sessão específica pelo seu ID")
+    @ApiResponse(responseCode = "200", description = "Sessão encontrada com sucesso")
+    @ApiResponse(responseCode = "404", description = "Sessão não encontrada")
     @PreAuthorize("isAuthenticated()")
     @SecurityRequirement(name = "Bearer Authentication")
     @GetMapping("/api/sessions/{sessionId}")
     public ResponseEntity<MovieSessionResponseDTO> getMovieSessionById(
             @PathVariable Long sessionId) {
-        MovieSessionResponseDTO response = movieSessionService.getMovieSessionById(sessionId);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(getMovieSessionByIdUseCase.execute(sessionId));
     }
 
     @Operation(
-            summary = "Listar assentos da sessÃ£o",
-            description = "Retorna o mapa de assentos para uma sessÃ£o especÃ­fica")
+            summary = "Listar assentos da sessão",
+            description = "Retorna o mapa de assentos para uma sessão específica")
     @ApiResponse(responseCode = "200", description = "Lista de assentos retornada com sucesso")
-    @ApiResponse(responseCode = "404", description = "SessÃ£o nÃ£o encontrada")
+    @ApiResponse(responseCode = "404", description = "Sessão não encontrada")
     @PreAuthorize("isAuthenticated()")
     @SecurityRequirement(name = "Bearer Authentication")
     @GetMapping("/api/sessions/{sessionId}/seats")
     public ResponseEntity<List<SeatDTO>> getAvailableSeats(@PathVariable Long sessionId) {
-
-        List<SeatDTO> availableSeats = movieSessionService.getAvailableSeats(sessionId);
-
-        return ResponseEntity.ok(availableSeats);
+        return ResponseEntity.ok(getAvailableSeatsUseCase.execute(sessionId));
     }
 
     @Operation(
-            summary = "Listar sessÃµes de uma exibiÃ§Ã£o",
+            summary = "Listar sessões de uma exibição",
             description =
                     "Retorna hoje + próximos 6 dias de sessões agrupadas por data e sala "
                             + "com status de disponibilidade")
-    @ApiResponse(responseCode = "200", description = "SessÃµes retornadas com sucesso")
-    @ApiResponse(responseCode = "404", description = "ExibiÃ§Ã£o nÃ£o encontrada")
+    @ApiResponse(responseCode = "200", description = "Sessões retornadas com sucesso")
+    @ApiResponse(responseCode = "404", description = "Exibição não encontrada")
     @GetMapping("/api/exhibitions/{exhibitionId}/sessions")
     public ResponseEntity<ExhibitionSessionsResponseDTO> getSessionsByExhibition(
             @PathVariable Long exhibitionId) {
-        return ResponseEntity.ok(movieSessionService.getSessionsByExhibition(exhibitionId));
+        return ResponseEntity.ok(getExhibitionSessionsUseCase.execute(exhibitionId));
     }
 
     @Operation(
-            summary = "Listar tipos de ingresso da sessÃ£o",
+            summary = "Listar tipos de ingresso da sessão",
             description =
-                    "Retorna os tipos de ingresso disponÃ­veis com os preÃ§os jÃ¡ calculados considerando promoÃ§Ãµes")
+                    "Retorna os tipos de ingresso disponíveis com os preços já calculados "
+                            + "considerando promoções")
     @ApiResponse(responseCode = "200", description = "Lista de ingressos retornada com sucesso")
-    @ApiResponse(responseCode = "404", description = "SessÃ£o nÃ£o encontrada")
+    @ApiResponse(responseCode = "404", description = "Sessão não encontrada")
     @GetMapping("/api/sessions/{sessionId}/ticket-types")
-    public ResponseEntity<List<com.example.cinema.api.dto.ticket.TicketTypeDTO>> getTicketTypes(
-            @PathVariable Long sessionId) {
-        return ResponseEntity.ok(movieSessionService.getTicketTypesWithPromotions(sessionId));
+    public ResponseEntity<List<TicketTypeDTO>> getTicketTypes(@PathVariable Long sessionId) {
+        return ResponseEntity.ok(getSessionTicketTypesUseCase.execute(sessionId));
     }
 }
