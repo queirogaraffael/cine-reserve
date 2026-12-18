@@ -1,10 +1,8 @@
 package com.example.cinema.api.controller;
 
-import com.example.cinema.api.gateway.WebhookGateway;
-import com.example.cinema.api.gateway.mercadopago.MercadoPagoWebhookValidator;
+import com.example.cinema.api.usecase.payment.ProcessPaymentWebhookUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,20 +14,16 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Webhooks")
 @RestController
 @RequestMapping("/api/webhooks")
-@Slf4j
 public class PaymentWebhookController {
 
-    private final WebhookGateway webhookService;
-    private final MercadoPagoWebhookValidator hmacValidator;
+    private final ProcessPaymentWebhookUseCase processPaymentWebhookUseCase;
 
-    public PaymentWebhookController(
-            WebhookGateway webhookService, MercadoPagoWebhookValidator hmacValidator) {
-        this.webhookService = webhookService;
-        this.hmacValidator = hmacValidator;
+    public PaymentWebhookController(ProcessPaymentWebhookUseCase processPaymentWebhookUseCase) {
+        this.processPaymentWebhookUseCase = processPaymentWebhookUseCase;
     }
 
     @Operation(
-            summary = "Receber notificaÃ§Ã£o de pagamento (Mercado Pago)",
+            summary = "Receber notificação de pagamento (Mercado Pago)",
             description =
                     "Recebe e processa webhooks do Mercado Pago. Valida a assinatura "
                             + "(HMAC-SHA256) usando o header x-signature e o requestId para "
@@ -40,12 +34,10 @@ public class PaymentWebhookController {
             @RequestHeader("x-request-id") String requestId,
             @RequestBody String notificationJson) {
 
-        if (!hmacValidator.isValid(signature, requestId, notificationJson)) {
-            log.warn("Webhook com assinatura invalida rejeitado. requestId={}", requestId);
+        if (!processPaymentWebhookUseCase.execute(signature, requestId, notificationJson)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        webhookService.processWebhook(notificationJson);
         return ResponseEntity.ok().build();
     }
 }

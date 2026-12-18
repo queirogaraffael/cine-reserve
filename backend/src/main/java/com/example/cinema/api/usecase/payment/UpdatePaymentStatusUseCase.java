@@ -1,0 +1,92 @@
+package com.example.cinema.api.usecase.payment;
+
+import com.example.cinema.api.domain.order.Order;
+import com.example.cinema.api.domain.payment.OrderPayment;
+import com.example.cinema.api.domain.payment.PaymentStatus;
+import com.example.cinema.api.domain.payment.PaymentType;
+import com.example.cinema.api.domain.payment.event.PaymentConfirmedEvent;
+import com.example.cinema.api.domain.payment.event.PixPaymentStatusUpdatedEvent;
+import com.example.cinema.api.dto.webhook.ExternalPaymentSnapshot;
+import com.example.cinema.api.exception.InvalidPaymentSnapshotException;
+import com.example.cinema.api.service.PaymentService;
+import java.time.LocalDateTime;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+@Component
+@Slf4j
+public class UpdatePaymentStatusUseCase {
+
+    private final PaymentService paymentService;
+    private final ApplicationEventPublisher eventPublisher;
+
+    public UpdatePaymentStatusUseCase(
+            PaymentService paymentService, ApplicationEventPublisher eventPublisher) {
+        this.paymentService = paymentService;
+        this.eventPublisher = eventPublisher;
+    }
+
+    @Transactional
+    public void execute(ExternalPaymentSnapshot snapshot) {
+        if (snapshot.externalReference() == null) {
+            throw new InvalidPaymentSnapshotException("Pagamento sem external_reference");
+        }
+
+        Long orderPaymentId = snapshot.externalReference();
+
+        OrderPayment payment =
+                paymentService.findByIdOrThrow(
+                        orderPaymentId,
+                        "Pagamento nao encontrado para orderPaymentId: " + orderPaymentId);
+
+        PaymentStatus newPaymentStatus = PaymentStatus.fromValue(snapshot.status());
+
+        if (newPaymentStatus == PaymentStatus.UNKNOWN) {
+            log.warn(
+                    "Status desconhecido '{}' recebido para orderPaymentId={}, ignorando",
+                    snapshot.status(),
+                    orderPaymentId);
+            return;
+        }
+
+        if (payment.getPaymentStatus() == newPaymentStatus) {
+            log.info(
+                    "Pagamento {} ja esta no status {}, ignorando",
+                    orderPaymentId,
+                    newPaymentStatus);
+            return;
+        }
+
+        Order order = payment.getOrder();
+
+        if (order.getStatus().isTerminal()) {
+            log.warn(
+                    "Webhook recebido para pedido {} ja em status terminal {}, ignorando",
+                    order.getId(),
+                    order.getStatus());
+            return;
+        }
+
+        payment.registerTransaction(
+                newPaymentStatus,
+                snapshot.providerName(),
+                snapshot.statusDetail(),
+                LocalDateTime.now());
+
+        paymentService.save(payment);
+
+        if (payment.getPaymentMethod() == PaymentType.PIX) {
+            eventPublisher.publishEvent(
+                    new PixPaymentStatusUpdatedEvent(
+                            order.getId(), newPaymentStatus, snapshot.statusDetail()));
+        }
+
+        if (newPaymentStatus == PaymentStatus.APPROVED) {
+            eventPublisher.publishEvent(new PaymentConfirmedEvent(payment.getId(), order.getId()));
+        }
+
+        log.info("Pagamento {} atualizado: paymentStatus={}", orderPaymentId, newPaymentStatus);
+    }
+}
