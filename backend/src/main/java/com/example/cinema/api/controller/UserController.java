@@ -7,7 +7,11 @@ import com.example.cinema.api.dto.user.UserCreatedResponseDTO;
 import com.example.cinema.api.dto.user.UserProfileUpdateDTO;
 import com.example.cinema.api.dto.user.UserRequestDTO;
 import com.example.cinema.api.security.AuthenticatedUser;
-import com.example.cinema.api.service.UserService;
+import com.example.cinema.api.usecase.user.ChangePasswordUseCase;
+import com.example.cinema.api.usecase.user.GetUserProfileUseCase;
+import com.example.cinema.api.usecase.user.RegisterUserUseCase;
+import com.example.cinema.api.usecase.user.UpdateUserAddressUseCase;
+import com.example.cinema.api.usecase.user.UpdateUserProfileUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -31,10 +35,23 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @RequestMapping("/api/users")
 public class UserController {
 
-    private final UserService userService;
+    private final RegisterUserUseCase registerUserUseCase;
+    private final UpdateUserProfileUseCase updateUserProfileUseCase;
+    private final UpdateUserAddressUseCase updateUserAddressUseCase;
+    private final GetUserProfileUseCase getUserProfileUseCase;
+    private final ChangePasswordUseCase changePasswordUseCase;
 
-    public UserController(UserService userService) {
-        this.userService = userService;
+    public UserController(
+            RegisterUserUseCase registerUserUseCase,
+            UpdateUserProfileUseCase updateUserProfileUseCase,
+            UpdateUserAddressUseCase updateUserAddressUseCase,
+            GetUserProfileUseCase getUserProfileUseCase,
+            ChangePasswordUseCase changePasswordUseCase) {
+        this.registerUserUseCase = registerUserUseCase;
+        this.updateUserProfileUseCase = updateUserProfileUseCase;
+        this.updateUserAddressUseCase = updateUserAddressUseCase;
+        this.getUserProfileUseCase = getUserProfileUseCase;
+        this.changePasswordUseCase = changePasswordUseCase;
     }
 
     @Operation(summary = "Criar um novo usuÃ¡rio (Etapa 1)")
@@ -51,7 +68,8 @@ public class UserController {
         String userAgent = request.getHeader("User-Agent");
         String ip = request.getRemoteAddr();
 
-        UserCreatedResponseDTO createdUser = userService.createUser(data, deviceId, userAgent, ip);
+        UserCreatedResponseDTO createdUser =
+                registerUserUseCase.execute(data, deviceId, userAgent, ip);
 
         URI uri =
                 ServletUriComponentsBuilder.fromCurrentRequest()
@@ -73,7 +91,7 @@ public class UserController {
     public ResponseEntity<UserContextDTO> updateProfile(
             @AuthenticationPrincipal AuthenticatedUser principal,
             @RequestBody @Valid UserProfileUpdateDTO data) {
-        return ResponseEntity.ok(userService.updateProfile(principal.getId(), data));
+        return ResponseEntity.ok(updateUserProfileUseCase.execute(principal.getId(), data));
     }
 
     @Operation(summary = "Atualizar endereÃ§o do usuÃ¡rio (Etapa 2)")
@@ -87,7 +105,7 @@ public class UserController {
     public ResponseEntity<UserContextDTO> updateAddress(
             @AuthenticationPrincipal AuthenticatedUser principal,
             @RequestBody @Valid UserAddressUpdateDTO data) {
-        return ResponseEntity.ok(userService.updateAddress(principal.getId(), data));
+        return ResponseEntity.ok(updateUserAddressUseCase.execute(principal.getId(), data));
     }
 
     @Operation(summary = "Obter informaÃ§Ãµes do usuÃ¡rio autenticado")
@@ -101,7 +119,7 @@ public class UserController {
     @GetMapping("/me")
     public ResponseEntity<UserContextDTO> getUserProfile(
             @AuthenticationPrincipal AuthenticatedUser principal) {
-        return ResponseEntity.ok(userService.getUserProfile(principal.getId()));
+        return ResponseEntity.ok(getUserProfileUseCase.execute(principal.getId()));
     }
 
     @Operation(summary = "Alterar a senha do usuÃ¡rio autenticado")
@@ -115,7 +133,7 @@ public class UserController {
     public ResponseEntity<Void> changePassword(
             @AuthenticationPrincipal AuthenticatedUser principal,
             @RequestBody @Valid ChangePasswordData data) {
-        userService.changePassword(principal.getId(), data);
+        changePasswordUseCase.execute(principal.getId(), data);
         return ResponseEntity.noContent().build();
     }
 }
