@@ -20,7 +20,7 @@ import com.example.cinema.api.repository.MovieRepository;
 import com.example.cinema.api.repository.MovieSessionRepository;
 import com.example.cinema.api.repository.RoomRepository;
 import com.example.cinema.api.security.AuthenticatedUser;
-import com.example.cinema.api.service.MovieSessionService;
+import com.example.cinema.api.usecase.moviesession.CreateMovieSessionUseCase;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -57,7 +57,7 @@ class MovieSessionExhibitionControllerIT {
 
     @Autowired private GenreRepository genreRepositoryJpa;
 
-    @Autowired private MovieSessionService movieSessionService;
+    @Autowired private CreateMovieSessionUseCase createMovieSessionUseCase;
 
     private Long exhibitionId;
     private Long roomId;
@@ -118,7 +118,7 @@ class MovieSessionExhibitionControllerIT {
                         UUID.randomUUID(),
                         List.of(new SimpleGrantedAuthority("ROLE_SUPER_ADMIN")),
                         null);
-        movieSessionService.createSession(dto, mockUser);
+        createMovieSessionUseCase.execute(dto, mockUser);
     }
 
     @Test
