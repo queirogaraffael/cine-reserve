@@ -24,6 +24,13 @@ public class RoomService {
     }
 
     @Transactional(readOnly = true)
+    public Room findByIdOrThrow(Long id, String notFoundMessage) {
+        return roomRepository
+                .findById(id)
+                .orElseThrow(() -> new RoomNotFoundException(notFoundMessage));
+    }
+
+    @Transactional(readOnly = true)
     public Room findActiveByIdOrThrow(Long id, String notFoundMessage) {
         return roomRepository
                 .findByIdAndActiveTrue(id)

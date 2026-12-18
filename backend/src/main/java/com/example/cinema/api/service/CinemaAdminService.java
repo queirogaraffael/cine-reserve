@@ -4,8 +4,6 @@ import com.example.cinema.api.domain.user.User;
 import com.example.cinema.api.domain.user.UserRole;
 import com.example.cinema.api.domain.user.exception.UserNotFoundException;
 import com.example.cinema.api.repository.UserRepository;
-import com.example.cinema.api.security.AuthenticatedUser;
-import com.example.cinema.api.security.CinemaOwnershipValidator;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -17,12 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class CinemaAdminService {
 
     private final UserRepository userRepository;
-    private final CinemaOwnershipValidator cinemaOwnershipValidator;
 
-    public CinemaAdminService(
-            UserRepository userRepository, CinemaOwnershipValidator cinemaOwnershipValidator) {
+    public CinemaAdminService(UserRepository userRepository) {
         this.userRepository = userRepository;
-        this.cinemaOwnershipValidator = cinemaOwnershipValidator;
     }
 
     @Transactional(readOnly = true)
@@ -50,9 +45,5 @@ public class CinemaAdminService {
     @Transactional(readOnly = true)
     public Optional<User> findUserById(UUID userId) {
         return userRepository.findById(userId);
-    }
-
-    public void validateCinemaOwnership(AuthenticatedUser user, Long targetCinemaId) {
-        cinemaOwnershipValidator.validate(user, targetCinemaId);
     }
 }
