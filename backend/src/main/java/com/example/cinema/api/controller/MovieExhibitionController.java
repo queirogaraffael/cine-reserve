@@ -1,5 +1,6 @@
 package com.example.cinema.api.controller;
 
+import com.example.cinema.api.controller.doc.MovieExhibitionControllerDoc;
 import com.example.cinema.api.dto.movie.MovieExhibitionCardDTO;
 import com.example.cinema.api.dto.movie.MovieExhibitionRequestDTO;
 import com.example.cinema.api.dto.movie.MovieListingFilterDTO;
@@ -9,7 +10,6 @@ import com.example.cinema.api.usecase.exhibition.CreateMovieExhibitionUseCase;
 import com.example.cinema.api.usecase.exhibition.DeactivateMovieExhibitionUseCase;
 import com.example.cinema.api.usecase.exhibition.GetMovieExhibitionByIdUseCase;
 import com.example.cinema.api.usecase.exhibition.ListMovieExhibitionsUseCase;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -23,9 +23,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "Exhibitions")
 @RestController
-public class MovieExhibitionController {
+public class MovieExhibitionController implements MovieExhibitionControllerDoc {
 
     private final ListMovieExhibitionsUseCase listMovieExhibitionsUseCase;
     private final CreateMovieExhibitionUseCase createMovieExhibitionUseCase;
@@ -46,12 +45,14 @@ public class MovieExhibitionController {
         this.deactivateMovieExhibitionUseCase = deactivateMovieExhibitionUseCase;
     }
 
+    @Override
     @GetMapping("/api/cinemas/{cinemaId}/exhibitions")
     public ResponseEntity<List<MovieExhibitionCardDTO>> listExhibitions(
             @PathVariable Long cinemaId, MovieListingFilterDTO filter) {
         return ResponseEntity.ok(listMovieExhibitionsUseCase.execute(cinemaId, filter));
     }
 
+    @Override
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CINEMA_ADMIN')")
     @PostMapping("/api/exhibitions")
     public ResponseEntity<MovieExhibitionCardDTO> createExhibition(
@@ -61,11 +62,13 @@ public class MovieExhibitionController {
                 .body(createMovieExhibitionUseCase.execute(dto, user));
     }
 
+    @Override
     @GetMapping("/api/exhibitions/{id}")
     public ResponseEntity<MovieExhibitionCardDTO> getExhibitionById(@PathVariable Long id) {
         return ResponseEntity.ok(getMovieExhibitionByIdUseCase.execute(id));
     }
 
+    @Override
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CINEMA_ADMIN')")
     @PatchMapping("/api/exhibitions/{id}/activate")
     public ResponseEntity<Void> activateExhibition(
@@ -74,6 +77,7 @@ public class MovieExhibitionController {
         return ResponseEntity.noContent().build();
     }
 
+    @Override
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CINEMA_ADMIN')")
     @PatchMapping("/api/exhibitions/{id}/deactivate")
     public ResponseEntity<Void> deactivateExhibition(

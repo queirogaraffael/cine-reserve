@@ -1,14 +1,11 @@
 package com.example.cinema.api.controller;
 
+import com.example.cinema.api.controller.doc.CouponAdminControllerDoc;
 import com.example.cinema.api.dto.coupon.CouponCreateDTO;
 import com.example.cinema.api.dto.coupon.CouponResponseDTO;
 import com.example.cinema.api.security.AuthenticatedUser;
 import com.example.cinema.api.usecase.coupon.CreateCouponUseCase;
 import com.example.cinema.api.usecase.coupon.ToggleCouponStatusUseCase;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
 import org.springframework.http.ResponseEntity;
@@ -23,10 +20,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-@Tag(name = "Coupons Admin")
 @RestController
 @RequestMapping("/api/admin/coupons")
-public class CouponAdminController {
+public class CouponAdminController implements CouponAdminControllerDoc {
 
     private final CreateCouponUseCase createCouponUseCase;
     private final ToggleCouponStatusUseCase toggleCouponStatusUseCase;
@@ -38,12 +34,8 @@ public class CouponAdminController {
         this.toggleCouponStatusUseCase = toggleCouponStatusUseCase;
     }
 
-    @Operation(summary = "Criar um novo cupom")
-    @ApiResponse(responseCode = "201", description = "Cupom criado com sucesso")
-    @ApiResponse(responseCode = "400", description = "Dados inválidos")
-    @ApiResponse(responseCode = "403", description = "Acesso negado")
+    @Override
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CINEMA_ADMIN')")
-    @SecurityRequirement(name = "Bearer Authentication")
     @PostMapping
     public ResponseEntity<CouponResponseDTO> createCoupon(
             @RequestBody @Valid CouponCreateDTO data,
@@ -59,12 +51,8 @@ public class CouponAdminController {
         return ResponseEntity.created(uri).body(created);
     }
 
-    @Operation(summary = "Ativar ou desativar um cupom")
-    @ApiResponse(responseCode = "204", description = "Status do cupom alterado com sucesso")
-    @ApiResponse(responseCode = "403", description = "Acesso negado")
-    @ApiResponse(responseCode = "404", description = "Cupom não encontrado")
+    @Override
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CINEMA_ADMIN')")
-    @SecurityRequirement(name = "Bearer Authentication")
     @PatchMapping("/{id}/status")
     public ResponseEntity<Void> toggleCouponStatus(
             @PathVariable Long id,
