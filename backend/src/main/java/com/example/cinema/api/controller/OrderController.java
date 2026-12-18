@@ -5,7 +5,9 @@ import com.example.cinema.api.dto.order.OrderHistoryResponseDTO;
 import com.example.cinema.api.dto.order.OrderResponseDTO;
 import com.example.cinema.api.dto.order.OrderSeatSelectionRequestDTO;
 import com.example.cinema.api.security.AuthenticatedUser;
-import com.example.cinema.api.service.OrderService;
+import com.example.cinema.api.usecase.order.CreateOrderUseCase;
+import com.example.cinema.api.usecase.order.ListUserOrdersUseCase;
+import com.example.cinema.api.usecase.order.SelectOrderSeatsUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -33,10 +35,17 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @RequestMapping("/api/orders")
 public class OrderController {
 
-    private final OrderService orderService;
+    private final CreateOrderUseCase createOrderUseCase;
+    private final SelectOrderSeatsUseCase selectOrderSeatsUseCase;
+    private final ListUserOrdersUseCase listUserOrdersUseCase;
 
-    public OrderController(OrderService orderService) {
-        this.orderService = orderService;
+    public OrderController(
+            CreateOrderUseCase createOrderUseCase,
+            SelectOrderSeatsUseCase selectOrderSeatsUseCase,
+            ListUserOrdersUseCase listUserOrdersUseCase) {
+        this.createOrderUseCase = createOrderUseCase;
+        this.selectOrderSeatsUseCase = selectOrderSeatsUseCase;
+        this.listUserOrdersUseCase = listUserOrdersUseCase;
     }
 
     @Operation(
@@ -63,7 +72,7 @@ public class OrderController {
             @Valid @RequestBody CreateOrderRequestDTO dto,
             @AuthenticationPrincipal AuthenticatedUser principal) {
 
-        OrderResponseDTO response = orderService.createOrder(dto, principal.getId());
+        OrderResponseDTO response = createOrderUseCase.execute(dto, principal.getId());
 
         URI uri =
                 ServletUriComponentsBuilder.fromCurrentRequest()
@@ -101,7 +110,7 @@ public class OrderController {
             @Valid @RequestBody OrderSeatSelectionRequestDTO dto,
             @AuthenticationPrincipal AuthenticatedUser principal) {
 
-        OrderResponseDTO response = orderService.selectSeats(id, dto, principal.getId());
+        OrderResponseDTO response = selectOrderSeatsUseCase.execute(id, dto, principal.getId());
 
         return ResponseEntity.ok(response);
     }
@@ -125,7 +134,7 @@ public class OrderController {
             @AuthenticationPrincipal AuthenticatedUser principal) {
 
         Page<OrderHistoryResponseDTO> response =
-                orderService.getUserOrderHistory(principal.getId(), pageable);
+                listUserOrdersUseCase.execute(principal.getId(), pageable);
 
         return ResponseEntity.ok(response);
     }
