@@ -2,7 +2,8 @@ package com.example.cinema.api.controller;
 
 import com.example.cinema.api.dto.user.ConfirmEmailDTO;
 import com.example.cinema.api.security.AuthenticatedUser;
-import com.example.cinema.api.service.RegistrationConfirmationService;
+import com.example.cinema.api.usecase.registration.ConfirmEmailUseCase;
+import com.example.cinema.api.usecase.registration.ResendConfirmationUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -21,10 +22,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/users/me/email-verification")
 public class RegistrationController {
 
-    private final RegistrationConfirmationService confirmationService;
+    private final ConfirmEmailUseCase confirmEmailUseCase;
+    private final ResendConfirmationUseCase resendConfirmationUseCase;
 
-    public RegistrationController(RegistrationConfirmationService confirmationService) {
-        this.confirmationService = confirmationService;
+    public RegistrationController(
+            ConfirmEmailUseCase confirmEmailUseCase,
+            ResendConfirmationUseCase resendConfirmationUseCase) {
+        this.confirmEmailUseCase = confirmEmailUseCase;
+        this.resendConfirmationUseCase = resendConfirmationUseCase;
     }
 
     @Operation(summary = "Confirm e-mail with 6-digit code")
@@ -39,7 +44,7 @@ public class RegistrationController {
     public ResponseEntity<Void> confirmEmail(
             @AuthenticationPrincipal AuthenticatedUser principal,
             @RequestBody @Valid ConfirmEmailDTO data) {
-        confirmationService.confirmEmail(principal.getId(), data.getToken());
+        confirmEmailUseCase.execute(principal.getId(), data.getToken());
         return ResponseEntity.ok().build();
     }
 
@@ -52,7 +57,7 @@ public class RegistrationController {
     @SecurityRequirement(name = "Bearer Authentication")
     @PostMapping("/resend")
     public ResponseEntity<Void> resendCode(@AuthenticationPrincipal AuthenticatedUser principal) {
-        confirmationService.resendCode(principal.getId());
+        resendConfirmationUseCase.execute(principal.getId());
         return ResponseEntity.ok().build();
     }
 }

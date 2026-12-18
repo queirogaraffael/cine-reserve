@@ -6,7 +6,12 @@ import com.example.cinema.api.dto.login.TokenResponseDTO;
 import com.example.cinema.api.dto.login.UserLoginDTO;
 import com.example.cinema.api.dto.login.UserSessionDTO;
 import com.example.cinema.api.security.AuthenticatedUser;
-import com.example.cinema.api.service.AuthService;
+import com.example.cinema.api.usecase.auth.GetActiveSessionsUseCase;
+import com.example.cinema.api.usecase.auth.LoginUseCase;
+import com.example.cinema.api.usecase.auth.LogoutAllSessionsUseCase;
+import com.example.cinema.api.usecase.auth.LogoutUseCase;
+import com.example.cinema.api.usecase.auth.RefreshTokenUseCase;
+import com.example.cinema.api.usecase.auth.RotateRefreshTokenUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -33,10 +38,26 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/auth")
 public class LoginController {
 
-    private final AuthService authService;
+    private final LoginUseCase loginUseCase;
+    private final RefreshTokenUseCase refreshTokenUseCase;
+    private final RotateRefreshTokenUseCase rotateRefreshTokenUseCase;
+    private final GetActiveSessionsUseCase getActiveSessionsUseCase;
+    private final LogoutAllSessionsUseCase logoutAllSessionsUseCase;
+    private final LogoutUseCase logoutUseCase;
 
-    public LoginController(AuthService authService) {
-        this.authService = authService;
+    public LoginController(
+            LoginUseCase loginUseCase,
+            RefreshTokenUseCase refreshTokenUseCase,
+            RotateRefreshTokenUseCase rotateRefreshTokenUseCase,
+            GetActiveSessionsUseCase getActiveSessionsUseCase,
+            LogoutAllSessionsUseCase logoutAllSessionsUseCase,
+            LogoutUseCase logoutUseCase) {
+        this.loginUseCase = loginUseCase;
+        this.refreshTokenUseCase = refreshTokenUseCase;
+        this.rotateRefreshTokenUseCase = rotateRefreshTokenUseCase;
+        this.getActiveSessionsUseCase = getActiveSessionsUseCase;
+        this.logoutAllSessionsUseCase = logoutAllSessionsUseCase;
+        this.logoutUseCase = logoutUseCase;
     }
 
     @Operation(
@@ -107,7 +128,7 @@ public class LoginController {
         String userAgent = request.getHeader("User-Agent");
         String ip = request.getRemoteAddr();
 
-        return ResponseEntity.ok(authService.login(data, deviceId, userAgent, ip));
+        return ResponseEntity.ok(loginUseCase.execute(data, deviceId, userAgent, ip));
     }
 
     @Operation(
@@ -126,8 +147,7 @@ public class LoginController {
     @PostMapping("/refresh")
     public ResponseEntity<TokenResponseDTO> refresh(
             @RequestBody @Valid RefreshTokenDTO refreshToken) {
-        return ResponseEntity.ok(
-                authService.generateAccessTokenFromValidRefreshToken(refreshToken));
+        return ResponseEntity.ok(refreshTokenUseCase.execute(refreshToken));
     }
 
     @Operation(
@@ -169,8 +189,7 @@ public class LoginController {
     @PostMapping("/refresh/rotate")
     public ResponseEntity<TokenRefreshResponseDTO> rotateRefreshToken(
             @RequestBody @Valid RefreshTokenDTO refreshToken) {
-        return ResponseEntity.ok(
-                authService.rotateRefreshTokenAndIssueAccessToken(refreshToken.getToken()));
+        return ResponseEntity.ok(rotateRefreshTokenUseCase.execute(refreshToken.getToken()));
     }
 
     @Operation(
@@ -210,7 +229,7 @@ public class LoginController {
     @GetMapping("/sessions")
     public ResponseEntity<Set<UserSessionDTO>> getSessions(
             @AuthenticationPrincipal AuthenticatedUser principal) {
-        return ResponseEntity.ok(authService.getValidSessions(principal.getId()));
+        return ResponseEntity.ok(getActiveSessionsUseCase.execute(principal.getId()));
     }
 
     @Operation(
@@ -245,7 +264,7 @@ public class LoginController {
     @SecurityRequirement(name = "Bearer Authentication")
     @PostMapping("/logout/all")
     public ResponseEntity<Void> logoutAll(@AuthenticationPrincipal AuthenticatedUser principal) {
-        authService.logoutAllUserSessions(principal.getId());
+        logoutAllSessionsUseCase.execute(principal.getId());
 
         return ResponseEntity.noContent().build();
     }
@@ -267,7 +286,7 @@ public class LoginController {
     @ApiResponse(responseCode = "500", description = "Erro interno do servidor.")
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(@RequestBody @Valid RefreshTokenDTO refreshToken) {
-        authService.logout(refreshToken);
+        logoutUseCase.execute(refreshToken);
         return ResponseEntity.noContent().build();
     }
 }

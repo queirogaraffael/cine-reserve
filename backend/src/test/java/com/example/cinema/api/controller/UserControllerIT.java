@@ -17,7 +17,7 @@ import com.example.cinema.api.dto.user.UserProfileUpdateDTO;
 import com.example.cinema.api.dto.user.UserRequestDTO;
 import com.example.cinema.api.repository.RegistrationConfirmationRepository;
 import com.example.cinema.api.repository.UserRepository;
-import com.example.cinema.api.service.UserService;
+import com.example.cinema.api.usecase.user.RegisterUserUseCase;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.mail.internet.MimeMessage;
 import java.time.LocalDate;
@@ -52,7 +52,7 @@ class UserControllerIT {
 
     @Autowired private PasswordEncoder passwordEncoder;
 
-    @Autowired private UserService userService;
+    @Autowired private RegisterUserUseCase registerUserUseCase;
 
     @MockBean private JavaMailSender javaMailSender;
 
@@ -174,7 +174,7 @@ class UserControllerIT {
     @Test
     void testConfirmarEmailSuccess() throws Exception {
         var created =
-                userService.createUser(
+                registerUserUseCase.execute(
                         new UserRequestDTO(
                                 "Raffael Queiroga",
                                 "raffael@example.com",
@@ -202,7 +202,7 @@ class UserControllerIT {
     @Test
     void testConfirmarEmailExpired() throws Exception {
         var created =
-                userService.createUser(
+                registerUserUseCase.execute(
                         new UserRequestDTO(
                                 "Raffael Queiroga",
                                 "raffael@example.com",
@@ -229,7 +229,7 @@ class UserControllerIT {
     @Test
     void testConfirmarEmailAlreadyUsed() throws Exception {
         var created =
-                userService.createUser(
+                registerUserUseCase.execute(
                         new UserRequestDTO(
                                 "Raffael Queiroga",
                                 "raffael@example.com",
@@ -256,7 +256,7 @@ class UserControllerIT {
     @Test
     void testConfirmarEmailWrongCode() throws Exception {
         var created =
-                userService.createUser(
+                registerUserUseCase.execute(
                         new UserRequestDTO(
                                 "Raffael Queiroga",
                                 "raffael@example.com",
@@ -290,7 +290,7 @@ class UserControllerIT {
     @Test
     void testUpdateProfileSuccess() throws Exception {
         var created =
-                userService.createUser(
+                registerUserUseCase.execute(
                         new UserRequestDTO(
                                 "Raffael Queiroga",
                                 "raffael@example.com",
@@ -314,7 +314,7 @@ class UserControllerIT {
     @Test
     void testUpdateProfileSubset() throws Exception {
         var created =
-                userService.createUser(
+                registerUserUseCase.execute(
                         new UserRequestDTO(
                                 "Raffael Queiroga",
                                 "raffael@example.com",
@@ -349,7 +349,7 @@ class UserControllerIT {
     @Test
     void testUpdateAddressSuccess() throws Exception {
         var created =
-                userService.createUser(
+                registerUserUseCase.execute(
                         new UserRequestDTO(
                                 "Raffael Queiroga",
                                 "raffael@example.com",
@@ -388,7 +388,7 @@ class UserControllerIT {
     @Test
     void testGetProfileSuccess() throws Exception {
         var created =
-                userService.createUser(
+                registerUserUseCase.execute(
                         new UserRequestDTO(
                                 "Raffael Queiroga",
                                 "raffael@example.com",
@@ -434,7 +434,7 @@ class UserControllerIT {
     @Test
     void testUpdateProfileUnderageUser() throws Exception {
         var created =
-                userService.createUser(
+                registerUserUseCase.execute(
                         new UserRequestDTO(
                                 "Raffael Queiroga",
                                 "raffael@example.com",
