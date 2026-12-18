@@ -1,4 +1,4 @@
-package com.example.cinema.api.service.payment.strategy;
+package com.example.cinema.api.usecase.payment.strategy;
 
 import com.example.cinema.api.domain.payment.PaymentType;
 import com.example.cinema.api.dto.payment.OrderPaymentContext;

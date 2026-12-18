@@ -1,4 +1,4 @@
-package com.example.cinema.api.service;
+package com.example.cinema.api.usecase.payment;
 
 import com.example.cinema.api.domain.order.Order;
 import com.example.cinema.api.domain.payment.OrderPayment;
@@ -6,32 +6,30 @@ import com.example.cinema.api.domain.payment.PaymentStatus;
 import com.example.cinema.api.domain.payment.PaymentType;
 import com.example.cinema.api.domain.payment.event.PaymentConfirmedEvent;
 import com.example.cinema.api.domain.payment.event.PixPaymentStatusUpdatedEvent;
-import com.example.cinema.api.domain.payment.exception.PaymentNotFoundException;
 import com.example.cinema.api.dto.webhook.ExternalPaymentSnapshot;
 import com.example.cinema.api.exception.InvalidPaymentSnapshotException;
-import com.example.cinema.api.repository.OrderPaymentRepository;
+import com.example.cinema.api.service.PaymentService;
 import java.time.LocalDateTime;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-@Service
+@Component
 @Slf4j
-public class PaymentUpdateService {
+public class UpdatePaymentStatusUseCase {
 
-    private final OrderPaymentRepository paymentRepositoryJpa;
+    private final PaymentService paymentService;
     private final ApplicationEventPublisher eventPublisher;
 
-    public PaymentUpdateService(
-            OrderPaymentRepository paymentRepositoryJpa, ApplicationEventPublisher eventPublisher) {
-        this.paymentRepositoryJpa = paymentRepositoryJpa;
+    public UpdatePaymentStatusUseCase(
+            PaymentService paymentService, ApplicationEventPublisher eventPublisher) {
+        this.paymentService = paymentService;
         this.eventPublisher = eventPublisher;
     }
 
     @Transactional
-    public void processPaymentUpdate(ExternalPaymentSnapshot snapshot) {
-
+    public void execute(ExternalPaymentSnapshot snapshot) {
         if (snapshot.externalReference() == null) {
             throw new InvalidPaymentSnapshotException("Pagamento sem external_reference");
         }
@@ -39,13 +37,9 @@ public class PaymentUpdateService {
         Long orderPaymentId = snapshot.externalReference();
 
         OrderPayment payment =
-                paymentRepositoryJpa
-                        .findById(orderPaymentId)
-                        .orElseThrow(
-                                () ->
-                                        new PaymentNotFoundException(
-                                                "Pagamento nao encontrado para orderPaymentId: "
-                                                        + orderPaymentId));
+                paymentService.findByIdOrThrow(
+                        orderPaymentId,
+                        "Pagamento nao encontrado para orderPaymentId: " + orderPaymentId);
 
         PaymentStatus newPaymentStatus = PaymentStatus.fromValue(snapshot.status());
 
@@ -81,7 +75,7 @@ public class PaymentUpdateService {
                 snapshot.statusDetail(),
                 LocalDateTime.now());
 
-        paymentRepositoryJpa.save(payment);
+        paymentService.save(payment);
 
         if (payment.getPaymentMethod() == PaymentType.PIX) {
             eventPublisher.publishEvent(

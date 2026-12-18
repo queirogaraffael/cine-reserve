@@ -4,8 +4,11 @@ import com.example.cinema.api.dto.payment.requests.PaymentMasterDTO;
 import com.example.cinema.api.dto.payment.response.PaymentGetResponseDTO;
 import com.example.cinema.api.dto.payment.response.PaymentResponseDTO;
 import com.example.cinema.api.security.AuthenticatedUser;
-import com.example.cinema.api.service.PaymentService;
-import com.example.cinema.api.service.PaymentSseEmitterService;
+import com.example.cinema.api.usecase.payment.GetPaymentByIdUseCase;
+import com.example.cinema.api.usecase.payment.GetPaymentByOrderIdUseCase;
+import com.example.cinema.api.usecase.payment.ProcessPaymentUseCase;
+import com.example.cinema.api.usecase.payment.RetryPaymentUseCase;
+import com.example.cinema.api.usecase.payment.SubscribePaymentSseUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -34,16 +37,25 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @Tag(name = "Payments")
 public class PaymentController {
 
-    private final PaymentService paymentService;
-    private final PaymentSseEmitterService paymentSseEmitterService;
+    private final ProcessPaymentUseCase processPaymentUseCase;
+    private final RetryPaymentUseCase retryPaymentUseCase;
+    private final GetPaymentByIdUseCase getPaymentByIdUseCase;
+    private final GetPaymentByOrderIdUseCase getPaymentByOrderIdUseCase;
+    private final SubscribePaymentSseUseCase subscribePaymentSseUseCase;
     private final CacheControl noCache;
 
     public PaymentController(
-            PaymentService paymentService,
-            PaymentSseEmitterService paymentSseEmitterService,
+            ProcessPaymentUseCase processPaymentUseCase,
+            RetryPaymentUseCase retryPaymentUseCase,
+            GetPaymentByIdUseCase getPaymentByIdUseCase,
+            GetPaymentByOrderIdUseCase getPaymentByOrderIdUseCase,
+            SubscribePaymentSseUseCase subscribePaymentSseUseCase,
             @Qualifier("noCachePrivate") CacheControl noCache) {
-        this.paymentService = paymentService;
-        this.paymentSseEmitterService = paymentSseEmitterService;
+        this.processPaymentUseCase = processPaymentUseCase;
+        this.retryPaymentUseCase = retryPaymentUseCase;
+        this.getPaymentByIdUseCase = getPaymentByIdUseCase;
+        this.getPaymentByOrderIdUseCase = getPaymentByOrderIdUseCase;
+        this.subscribePaymentSseUseCase = subscribePaymentSseUseCase;
         this.noCache = noCache;
     }
 
@@ -122,7 +134,7 @@ public class PaymentController {
             @AuthenticationPrincipal AuthenticatedUser principal) {
 
         PaymentResponseDTO paymentResponse =
-                paymentService.processPayment(
+                processPaymentUseCase.execute(
                         orderId,
                         paymentMasterDTO.getPaymentDetails(),
                         principal.getId(),
@@ -174,7 +186,7 @@ public class PaymentController {
             @AuthenticationPrincipal AuthenticatedUser principal) {
 
         PaymentResponseDTO paymentResponse =
-                paymentService.retryPayment(
+                retryPaymentUseCase.execute(
                         orderId,
                         paymentMasterDTO.getPaymentDetails(),
                         principal.getId(),
@@ -204,7 +216,7 @@ public class PaymentController {
     @GetMapping("/{id}")
     public ResponseEntity<PaymentGetResponseDTO> getById(@PathVariable Long id) {
 
-        PaymentGetResponseDTO response = paymentService.getPayment(id);
+        PaymentGetResponseDTO response = getPaymentByIdUseCase.execute(id);
 
         return ResponseEntity.ok().cacheControl(noCache).body(response);
     }
@@ -223,7 +235,7 @@ public class PaymentController {
             @PathVariable Long orderId, @AuthenticationPrincipal AuthenticatedUser principal) {
 
         PaymentGetResponseDTO responseDTO =
-                paymentService.getPaymentByOrderId(orderId, principal.getId());
+                getPaymentByOrderIdUseCase.execute(orderId, principal.getId());
 
         return ResponseEntity.ok().cacheControl(noCache).body(responseDTO);
     }
@@ -238,7 +250,6 @@ public class PaymentController {
     @GetMapping(value = "/{orderId}/sse", produces = "text/event-stream")
     public SseEmitter subscribeToPaymentUpdates(
             @PathVariable Long orderId, @AuthenticationPrincipal AuthenticatedUser principal) {
-        paymentService.validateUserOwnsOrder(orderId, principal.getId());
-        return paymentSseEmitterService.subscribe(orderId);
+        return subscribePaymentSseUseCase.execute(orderId, principal.getId());
     }
 }

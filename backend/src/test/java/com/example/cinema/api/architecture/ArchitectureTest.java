@@ -77,7 +77,7 @@ public class ArchitectureTest {
     static final ArchRule services_must_be_suffixed_and_annotated =
             classes()
                     .that()
-                    .resideInAPackage("..service")
+                    .resideInAPackage("..service..")
                     .and()
                     .areNotInterfaces()
                     .and()

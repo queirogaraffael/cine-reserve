@@ -6,7 +6,7 @@ import com.example.cinema.api.exception.ExternalServiceTemporaryException;
 import com.example.cinema.api.gateway.ExternalPaymentProvider;
 import com.example.cinema.api.gateway.messaging.rabbitmq.config.RabbitMQPaymentWebhookConfig;
 import com.example.cinema.api.gateway.messaging.rabbitmq.exception.MaxRetriesExceededException;
-import com.example.cinema.api.service.PaymentUpdateService;
+import com.example.cinema.api.usecase.payment.UpdatePaymentStatusUseCase;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -18,17 +18,17 @@ public class PaymentWebhookConsumer {
 
     private final ExternalPaymentProvider externalPaymentProvider;
     private final PaymentWebhookRetryPolicy retryPolicy;
-    private final PaymentUpdateService paymentUpdateService;
+    private final UpdatePaymentStatusUseCase updatePaymentStatusUseCase;
     private final PaymentFailureHandler failureHandler;
 
     public PaymentWebhookConsumer(
             ExternalPaymentProvider paymentQueryService,
             PaymentWebhookRetryPolicy retryPolicy,
-            PaymentUpdateService paymentUpdateService,
+            UpdatePaymentStatusUseCase updatePaymentStatusUseCase,
             PaymentFailureHandler failureHandler) {
         this.externalPaymentProvider = paymentQueryService;
         this.retryPolicy = retryPolicy;
-        this.paymentUpdateService = paymentUpdateService;
+        this.updatePaymentStatusUseCase = updatePaymentStatusUseCase;
         this.failureHandler = failureHandler;
     }
 
@@ -41,7 +41,7 @@ public class PaymentWebhookConsumer {
             ExternalPaymentSnapshot externalPaymentSnapshot =
                     externalPaymentProvider.getPayment(event.getProviderPaymentId());
 
-            paymentUpdateService.processPaymentUpdate(externalPaymentSnapshot);
+            updatePaymentStatusUseCase.execute(externalPaymentSnapshot);
 
             log.info("Pagamento {} processado com sucesso.", event.getProviderPaymentId());
 
