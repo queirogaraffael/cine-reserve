@@ -7,6 +7,7 @@ jobs:
   integration-tests:
     name: Integration Tests (Testcontainers)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
@@ -20,11 +21,20 @@ jobs:
         with:
           java-version: "17"
           distribution: "temurin"
-          cache: maven
+
+      - name: Cache Maven packages (integration)
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-m2-it-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-m2-it-
+            ${{ runner.os }}-m2-unit-${{ hashFiles('backend/pom.xml') }}
+            ${{ runner.os }}-m2-unit-
 
       - name: Run integration tests
         working-directory: backend
-        run: mvn verify -pl . --no-transfer-progress -Dsurefire.skip=true
+        run: mvn -s ../.github/maven-settings.xml verify -pl . --no-transfer-progress -Dsurefire.skip=true
 
       - name: Upload integration test reports
         if: always()

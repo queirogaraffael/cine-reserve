@@ -7,6 +7,7 @@ jobs:
   unit-tests:
     name: Unit, ArchUnit & JaCoCo
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout
@@ -17,11 +18,18 @@ jobs:
         with:
           java-version: "17"
           distribution: "temurin"
-          cache: maven
+
+      - name: Cache Maven packages (unit)
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-m2-unit-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-m2-unit-
 
       - name: Run unit, architecture tests and JaCoCo report
         working-directory: backend
-        run: mvn test jacoco:report -pl . --no-transfer-progress
+        run: mvn -s ../.github/maven-settings.xml test jacoco:report -pl . --no-transfer-progress
 
       - name: Upload unit test reports
         if: always()

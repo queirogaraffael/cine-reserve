@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -30,6 +30,7 @@ jobs:
           filters: |
             backend:
               - 'backend/**'
+              - '.github/maven-settings.xml'
               - '.github/workflows/_backend-*.yml'
               - '.github/workflows/ci.yml'
             frontend:

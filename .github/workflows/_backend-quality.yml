@@ -7,6 +7,7 @@ jobs:
   quality:
     name: Spotless & Checkstyle
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout
@@ -17,8 +18,15 @@ jobs:
         with:
           java-version: "17"
           distribution: "temurin"
-          cache: maven
+
+      - name: Cache Maven packages (quality)
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-m2-quality-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-m2-quality-
 
       - name: Run Spotless and Checkstyle
         working-directory: backend
-        run: mvn spotless:check checkstyle:check -pl . --no-transfer-progress
+        run: mvn -s ../.github/maven-settings.xml spotless:check checkstyle:check -pl . --no-transfer-progress
