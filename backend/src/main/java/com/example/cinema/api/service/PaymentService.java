@@ -5,6 +5,7 @@ import com.example.cinema.api.domain.payment.PaymentStatus;
 import com.example.cinema.api.domain.payment.exception.PaymentNotFoundException;
 import com.example.cinema.api.dto.payment.response.PaymentGetResponseDTO;
 import com.example.cinema.api.repository.OrderPaymentRepository;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -77,5 +78,10 @@ public class PaymentService {
                                         "Pagamento para o pedido: "
                                                 + orderId
                                                 + " não encontrado/não disponível."));
+    }
+
+    @Transactional
+    public int expirePendingPaymentsOlderThan(LocalDateTime cutoff) {
+        return paymentRepository.expirePendingPaymentsOlderThan(cutoff);
     }
 }

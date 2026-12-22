@@ -1,4 +1,4 @@
-package com.example.cinema.api.service;
+package com.example.cinema.api.gateway.sse;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -8,18 +8,18 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-class PaymentSseEmitterServiceTest {
+class PaymentSseGatewayTest {
 
-    private PaymentSseEmitterService emitterService;
+    private PaymentSseGateway paymentSseGateway;
 
     @BeforeEach
     void setUp() {
-        emitterService = new PaymentSseEmitterService(600_000L);
+        paymentSseGateway = new PaymentSseGateway(600_000L);
     }
 
     @Test
     void subscribe_ReturnsEmitter() {
-        SseEmitter emitter = emitterService.subscribe(1L);
+        SseEmitter emitter = paymentSseGateway.subscribe(1L);
         assertNotNull(emitter);
     }
 
@@ -27,6 +27,6 @@ class PaymentSseEmitterServiceTest {
     void notifyPaymentUpdate_DoesNotThrow_WhenNoSubscriber() {
         PaymentStatusUpdateEventDTO update =
                 new PaymentStatusUpdateEventDTO(1L, PaymentStatus.APPROVED, "Pagamento aprovado");
-        emitterService.notifyPaymentUpdate(1L, update);
+        paymentSseGateway.notifyPaymentUpdate(1L, update);
     }
 }

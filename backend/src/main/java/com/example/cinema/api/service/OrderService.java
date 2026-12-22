@@ -4,6 +4,7 @@ import com.example.cinema.api.domain.order.Order;
 import com.example.cinema.api.domain.order.OrderStatus;
 import com.example.cinema.api.domain.order.exception.OrderNotFoundException;
 import com.example.cinema.api.repository.OrderRepository;
+import java.time.LocalDateTime;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -48,5 +49,15 @@ public class OrderService {
     @Transactional
     public Order save(Order order) {
         return orderRepository.save(order);
+    }
+
+    @Transactional
+    public int deleteByStatusAndCreatedAtBefore(OrderStatus status, LocalDateTime cutoff) {
+        return orderRepository.deleteByStatusAndCreatedAtBefore(status, cutoff);
+    }
+
+    @Transactional
+    public int cancelExpiredWaitingOrders(LocalDateTime now) {
+        return orderRepository.cancelExpiredWaitingOrders(now);
     }
 }

@@ -2,6 +2,7 @@ package com.example.cinema.api.service;
 
 import com.example.cinema.api.domain.user.User;
 import com.example.cinema.api.domain.user.exception.UserNotFoundException;
+import com.example.cinema.api.dto.user.UserContactDTO;
 import com.example.cinema.api.repository.UserRepository;
 import java.util.UUID;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -38,6 +39,14 @@ public class UserService implements UserDetailsService {
     public User findByIdOrThrow(UUID id, String notFoundMessage) {
         return userRepository
                 .findById(id)
+                .orElseThrow(() -> new UserNotFoundException(notFoundMessage));
+    }
+
+    @Transactional(readOnly = true)
+    public UserContactDTO findContactByIdOrThrow(UUID id, String notFoundMessage) {
+        return userRepository
+                .findProjectedById(id)
+                .map(p -> new UserContactDTO(p.getName(), p.getEmail()))
                 .orElseThrow(() -> new UserNotFoundException(notFoundMessage));
     }
 
