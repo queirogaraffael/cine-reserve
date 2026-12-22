@@ -312,4 +312,54 @@ public class ArchitectureTest {
                     .allowEmptyShould(true)
                     .because(
                             "Controllers e entidades de dominio nao devem acessar repositories diretamente.");
+
+    @ArchTest
+    static final ArchRule listeners_should_not_depend_on_repositories_or_services =
+            noClasses()
+                    .that()
+                    .resideInAPackage("..listener..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAnyPackage("..repository..", "..service..")
+                    .allowEmptyShould(true)
+                    .because(
+                            "Listeners devem delegar regras de negocio para UseCases e notificacoes para Gateways.");
+
+    @ArchTest
+    static final ArchRule schedulers_should_not_depend_on_repositories =
+            noClasses()
+                    .that()
+                    .resideInAPackage("..scheduler..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAPackage("..repository..")
+                    .allowEmptyShould(true)
+                    .because(
+                            "Schedulers devem acionar UseCases em vez de acessar repositories diretamente.");
+
+    @ArchTest
+    static final ArchRule security_classes_must_not_be_suffixed_with_service =
+            classes()
+                    .that()
+                    .resideInAPackage("com.example.cinema.api.security..")
+                    .and()
+                    .areTopLevelClasses()
+                    .should()
+                    .haveSimpleNameNotEndingWith("Service")
+                    .allowEmptyShould(true)
+                    .because(
+                            "Componentes tecnicos em security/ nao devem usar o sufixo Service (reservado a servicos 1:1 de entidade).");
+
+    @ArchTest
+    static final ArchRule gateway_interfaces_must_not_be_suffixed_with_port =
+            classes()
+                    .that()
+                    .resideInAPackage("..gateway..")
+                    .and()
+                    .areInterfaces()
+                    .should()
+                    .haveSimpleNameNotEndingWith("Port")
+                    .allowEmptyShould(true)
+                    .because(
+                            "Interfaces de integracao em gateway/ seguem arquitetura em camadas planas e nao usam sufixo Port.");
 }
