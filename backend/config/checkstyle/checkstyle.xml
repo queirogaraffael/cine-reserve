@@ -30,6 +30,13 @@
         <module name="AvoidStarImport"/>
         <module name="RedundantImport"/>
         <module name="UnusedImports"/>
+        <module name="RegexpSinglelineJava">
+            <property name="format"
+                      value="^(?!\s*(package|import)\b)(?!.*\bSELECT\s+new\s+).*\b(com\.example\.|java\.(util|time|math|io|nio|net)\.|jakarta\.|org\.springframework\.)[A-Za-z0-9_.]*\.[A-Z]"/>
+            <property name="ignoreComments" value="true"/>
+            <property name="message"
+                      value="Evite nomes qualificados inline; declare o import no topo da classe."/>
+        </module>
 
         <!-- Nomenclatura (Google Style) -->
         <module name="PackageName">

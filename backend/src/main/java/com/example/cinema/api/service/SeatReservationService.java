@@ -2,6 +2,7 @@ package com.example.cinema.api.service;
 
 import com.example.cinema.api.domain.seatreservation.SeatReservation;
 import com.example.cinema.api.repository.SeatReservationRepository;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,5 +31,10 @@ public class SeatReservationService {
     @Transactional
     public SeatReservation save(SeatReservation reservation) {
         return seatReservationRepository.save(reservation);
+    }
+
+    @Transactional
+    public void expireOldReservations(LocalDateTime now) {
+        seatReservationRepository.expireOldReservations(now);
     }
 }

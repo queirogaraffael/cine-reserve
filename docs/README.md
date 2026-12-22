@@ -24,4 +24,5 @@
 
 ## Testes e Qualidade
 - [Estratégia de Testes](testing/strategy.md)
+- [Guardrails do Projeto](testing/guardrails.md)
 - Coleção e environment do Postman em [tests/postman/](../tests/postman/README.md)

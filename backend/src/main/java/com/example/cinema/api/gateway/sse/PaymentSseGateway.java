@@ -1,4 +1,4 @@
-package com.example.cinema.api.service;
+package com.example.cinema.api.gateway.sse;
 
 import com.example.cinema.api.dto.payment.response.PaymentStatusUpdateEventDTO;
 import java.io.IOException;
@@ -8,19 +8,18 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-@Service
+@Component
 @Slf4j
-public class PaymentSseEmitterService {
+public class PaymentSseGateway {
 
     private final Map<Long, SseEmitter> emitters = new ConcurrentHashMap<>();
     private final ExecutorService asyncExecutor = Executors.newCachedThreadPool();
     private final long sseTimeoutMs;
 
-    public PaymentSseEmitterService(
-            @Value("${cinereserve.sse.timeout-ms:600000}") long sseTimeoutMs) {
+    public PaymentSseGateway(@Value("${cinereserve.sse.timeout-ms:600000}") long sseTimeoutMs) {
         this.sseTimeoutMs = sseTimeoutMs;
     }
 

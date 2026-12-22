@@ -1,29 +1,21 @@
 package com.example.cinema.api.scheduler;
 
-import com.example.cinema.api.repository.OrderPaymentRepository;
-import java.time.LocalDateTime;
-import lombok.extern.slf4j.Slf4j;
+import com.example.cinema.api.usecase.payment.ExpirePendingPaymentsUseCase;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 @Component
-@Slf4j
 public class OrderPaymentExpirationScheduler {
 
-    private final OrderPaymentRepository paymentRepository;
+    private final ExpirePendingPaymentsUseCase expirePendingPaymentsUseCase;
 
-    public OrderPaymentExpirationScheduler(OrderPaymentRepository paymentRepository) {
-        this.paymentRepository = paymentRepository;
+    public OrderPaymentExpirationScheduler(
+            ExpirePendingPaymentsUseCase expirePendingPaymentsUseCase) {
+        this.expirePendingPaymentsUseCase = expirePendingPaymentsUseCase;
     }
 
     @Scheduled(fixedDelay = 5 * 60 * 1000)
-    @Transactional
     public void expirePendingPayments() {
-        LocalDateTime cutoff = java.time.LocalDateTime.now().minusMinutes(5);
-        int updated = paymentRepository.expirePendingPaymentsOlderThan(cutoff);
-        if (updated > 0) {
-            log.info("Expirados {} pagamentos que ficaram travados em PENDING", updated);
-        }
+        expirePendingPaymentsUseCase.execute();
     }
 }

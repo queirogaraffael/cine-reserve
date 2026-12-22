@@ -1,0 +1,24 @@
+#!/bin/sh
+set -e
+
+COMMIT_MSG_FILE="$1"
+FIRST_LINE=$(head -n 1 "$COMMIT_MSG_FILE" | tr -d '\r')
+
+case "$FIRST_LINE" in
+  Merge\ *|Revert\ *)
+    exit 0
+    ;;
+esac
+
+PATTERN='^(feat|fix|refactor|chore|docs|test|style|perf|build|ci)(\([a-z0-9-]+\))?: .{3,}'
+
+if ! printf '%s\n' "$FIRST_LINE" | grep -Eq "$PATTERN"; then
+  echo ""
+  echo "[commit-msg] Mensagem fora do padrao Conventional Commits."
+  echo "Recebido: \"$FIRST_LINE\""
+  echo "Esperado: <tipo>(<escopo-opcional>): <descricao curta>"
+  echo "Tipos validos: feat, fix, refactor, chore, docs, test, style, perf, build, ci"
+  echo "Exemplo: feat(payment): adicionar endpoint de estorno"
+  echo ""
+  exit 1
+fi

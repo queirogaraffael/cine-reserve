@@ -1,0 +1,26 @@
+#!/bin/sh
+set -e
+
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$STAGED_FILES" ] && exit 0
+
+FORBIDDEN=$(printf '%s\n' "$STAGED_FILES" | grep -E '(^|/)\.env(\.local|\.prod|\.dev)?$|\.(pem|key)$' || true)
+if [ -n "$FORBIDDEN" ]; then
+  echo ""
+  echo "[pre-commit] Arquivo sensivel bloqueado no stage:"
+  printf '%s\n' "$FORBIDDEN"
+  echo "Remova do stage com: git reset HEAD <arquivo>"
+  echo ""
+  exit 1
+fi
+
+if printf '%s\n' "$STAGED_FILES" | grep -q '^backend/.*\.java$'; then
+  echo "[pre-commit] Validando formatacao Java (Spotless)..."
+  ./mvnw -f backend/pom.xml spotless:check -q
+fi
+
+if printf '%s\n' "$STAGED_FILES" | grep -q '^frontend/src/'; then
+  echo "[pre-commit] Validando lint e typecheck do frontend..."
+  npm --prefix frontend run lint
+  npm --prefix frontend run typecheck
+fi

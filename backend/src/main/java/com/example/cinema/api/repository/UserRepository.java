@@ -1,11 +1,13 @@
 package com.example.cinema.api.repository;
 
 import com.example.cinema.api.domain.user.User;
+import com.example.cinema.api.domain.user.UserRole;
 import com.example.cinema.api.repository.projection.UserNameEmailProjection;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -20,10 +22,7 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     boolean existsByEmail(String email);
 
-    Page<User> findByCinemaIdAndRole(
-            Long cinemaId,
-            com.example.cinema.api.domain.user.UserRole role,
-            org.springframework.data.domain.Pageable pageable);
+    Page<User> findByCinemaIdAndRole(Long cinemaId, UserRole role, Pageable pageable);
 
     @Modifying
     @Query("UPDATE users u SET u.failedAttempt = 0 WHERE u.email = :email")
